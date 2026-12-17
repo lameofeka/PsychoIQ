@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>שינון גיאומטריה</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23000'/%3E%3Ccircle cx='32' cy='33' r='21' fill='none' stroke='%23fff' stroke-width='3.5'/%3E%3Cpolygon points='32,12 14,44 50,44' fill='none' stroke='%23fff' stroke-width='3.5' stroke-linejoin='round'/%3E%3C/svg%3E">
+<meta name="claude:search" content="משחק שינון של משפטים ותכונות בגיאומטריה, בעברית. לומדים בקבוצות של עשרה כרטיסים עם שאלות בחירה, נכון או לא נכון ושליפה עצמית, ובמוד משולב עם חזרה מרווחת. עיצוב לבן ונקי עם שרטוטים על רקע של דף משבצות.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE calm study tool, quiet and precise
+   IDEA a math notebook page: one card at a time on graph paper
+   PICTURE the geometry diagram on a squared-paper tile
+   COLOUR white ground, ink, one blue pen accent, green/red only for feedback
+   TYPE Assistant, four sizes; LAYOUT single centered column up to 640px */
+:root,:root[data-theme]{color-scheme:light;--bg:#fff;--ink:#16181b;--mu:#6b7178;--ln:#e6e8eb;--sf:#f4f5f7;--acc:#2554d8;--ok:#178a52;--no:#c93c3c;--grid:#edf0f5}
+html{-webkit-text-size-adjust:100%}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Heebo,Assistant,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+#app{max-width:640px;margin:0 auto;padding:22px 16px 60px}
+h1{font-size:34px;line-height:1.05;margin:6px 0 4px;font-weight:800}
+h2{font-size:24px;margin:0 0 4px;font-weight:700}
+.mu{color:var(--mu);font-size:15px}
+button{-webkit-tap-highlight-color:transparent;touch-action:manipulation;font:inherit;color:inherit;cursor:pointer;border:1px solid var(--ln);background:var(--bg);border-radius:12px;min-height:44px;padding:10px 16px}
+button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700;width:100%}
+.lnk{border:0;background:none;color:var(--mu);padding:8px 4px;min-height:0;text-decoration:underline;font-size:15px}
+.stats{display:flex;gap:22px;margin:14px 0 22px;flex-wrap:wrap}
+.stats b{display:block;font-size:24px;line-height:1.1}
+.stats span{color:var(--mu);font-size:14px}
+.tile{display:block;width:100%;text-align:start;margin:0 0 12px;padding:16px 18px;border-radius:16px}
+.tile:hover{border-color:var(--acc)}
+.tile h3{margin:0;font-size:19px}
+.bar{height:6px;background:var(--sf);border-radius:4px;overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;background:var(--acc);border-radius:4px;transition:width .4s}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.sw{display:flex;align-items:center;gap:10px;margin-top:20px;font-size:15px;color:var(--mu)}
+.sw input{width:20px;height:20px;accent-color:var(--acc)}
+.dots{display:flex;flex-wrap:wrap;gap:4px;margin:14px 0 20px}
+.dots i{width:12px;height:12px;border-radius:3px;background:var(--sf);border:1px solid var(--ln)}
+.lock{opacity:.45;cursor:default}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.top .bar{flex:1;margin:0}
+.combo{font-weight:700;color:var(--acc);font-size:15px;white-space:nowrap}
+.card{border:1px solid var(--ln);border-radius:18px;padding:20px 18px}
+.tag{font-size:14px;color:var(--mu);margin-bottom:6px}
+.q{font-size:21px;line-height:1.45;font-weight:600;margin:0 0 14px}
+.q em{font-style:normal;color:var(--acc)}
+.fig{background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:14px 14px;border:1px solid var(--ln);border-radius:12px;margin:0 0 16px;display:flex;justify-content:center}
+.fig svg{width:100%;max-width:300px;height:auto;display:block}
+.fig line,.fig polygon,.fig circle,.fig path{fill:none;stroke:var(--ink);stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+.fig .hl{stroke:var(--acc);stroke-width:2.6}
+.fig .dsh{stroke-dasharray:4 4;opacity:.6}
+.fig .mk{stroke-width:1.3}.fig .hlm{stroke:var(--acc);stroke-width:1.8}
+.fig .dot{fill:var(--ink);stroke:none}
+.fig text{fill:var(--ink);font:500 12px Heebo,sans-serif;text-anchor:middle;dominant-baseline:middle;direction:ltr}
+.fig text.a{fill:var(--acc)}
+.opts{display:grid;gap:10px}
+.opts button{text-align:start;width:100%;font-size:17px;line-height:1.4;padding:12px 14px}
+.opts button kbd{color:var(--mu);font:13px Heebo;margin-inline-end:8px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.good{border-color:var(--ok)!important;color:var(--ok)}
+.bad{border-color:var(--no)!important;color:var(--no)}
+.fb{margin-top:16px;padding-top:14px;border-top:1px solid var(--ln)}
+.fb h4{margin:0 0 6px;font-size:20px}
+.fb p{margin:0 0 14px}
+.done{text-align:center;padding:30px 10px}
+.done b{font-size:44px;display:block;color:var(--acc);line-height:1.1}
+.pop{animation:pop .25s ease-out}
+@keyframes pop{from{transform:scale(.97);opacity:.6}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.pop{animation:none}.bar i{transition:none}}
+@media(max-width:600px){#app{padding:max(14px,env(safe-area-inset-top)) 12px max(40px,env(safe-area-inset-bottom))}h1{font-size:28px}.q{font-size:18px}.card{padding:16px 14px;border-radius:14px}.opts button{font-size:16px;padding:12px}.stats{gap:18px;margin:10px 0 16px}.stats b{font-size:21px}.tile{padding:14px}.three button{padding:10px 4px;font-size:15px}.fig svg{max-width:100%}.done b{font-size:34px}}
+
+/* refined: hairlines instead of boxes, ink-black actions, accent only for progress and diagrams */
+:root,:root[data-theme]{--ink:#111;--mu:#767676;--ln:#e8e8e8;--sf:#f2f2f2;--acc:#1f4fd1}
+body{letter-spacing:-.003em}
+h1{font-size:30px;font-weight:700;letter-spacing:-.02em;margin:8px 0 2px}
+h2{font-size:24px;font-weight:600;letter-spacing:-.01em}
+button{border-radius:10px}
+.pri{background:var(--ink);border-color:var(--ink);font-weight:500}
+.pri:hover{background:#000}
+.stats{gap:0;border-top:1px solid var(--ln);border-bottom:1px solid var(--ln);margin:18px 0 6px;padding:14px 0}
+.stats>div{flex:1}
+.stats b{font-size:22px;font-weight:600;letter-spacing:-.01em}
+.stats span{font-size:13px}
+.tile{border:0;border-bottom:1px solid var(--ln);border-radius:0;margin:0;padding:18px 2px;background:none}
+.tile:hover{border-color:var(--ln);background:none}.tile:hover h3{color:var(--acc)}
+.tile h3{font-size:18px;font-weight:600}
+.tile .mu{font-size:14px}
+.bar{height:3px;border-radius:0;background:var(--sf);margin-top:12px}.bar i{border-radius:0}
+.dots{gap:3px}.dots i{width:10px;height:10px;border-radius:2px;border:0}
+.card{border:0;padding:4px 0}
+.tag{font-size:13px}
+.q{font-weight:500;font-size:20px}
+.fig{border-radius:8px;border-color:var(--ln)}
+.opts button{border-radius:10px;font-size:16px}
+.opts button:hover:not(:disabled),.two button:hover:not(:disabled),.three button:hover{border-color:var(--ink)}
+.good{background:#f0f8f3}.bad{background:#fcf1f1}
+.fb h4{font-size:16px;font-weight:600}
+.combo{color:var(--mu);font-weight:500;font-size:14px}
+.sw{border-top:0;margin-top:24px;font-size:14px}
+.done b{color:var(--ink);font-weight:700;font-size:36px;letter-spacing:-.02em}
+.pop{animation:none}
+@media(max-width:600px){.q{font-size:18px}.stats b{font-size:20px}}
+textarea{width:100%;font:inherit;font-size:17px;color:var(--ink);background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:12px;margin:0 0 10px;resize:vertical;min-height:64px}
+textarea:focus{outline:none;border-color:var(--ink)}
+.miss{text-decoration-color:var(--no);text-decoration-thickness:2px;text-underline-offset:4px}
+html{scroll-padding-top:8px}
+@media(max-width:600px){.fig svg{max-height:32vh}body.typing .fig{display:none}body.typing .top{display:none}body.typing .q{margin-bottom:10px}}
+#pv{display:flex;flex-direction:column;gap:10px}
+#pv .top{margin:0}
+#ki{position:relative;opacity:0;height:1px;width:1px;border:0;padding:0;margin:0;font-size:16px;align-self:center}
+#fg:empty{display:none}#fg .fig{margin:0}
+.q{margin:0}
+.ty{color:var(--acc);font-weight:500}.ty.good{color:var(--ok)}.ty.bad{color:var(--no)}.ty.mid{color:var(--acc)}
+.ph{color:var(--mu);font-weight:400}
+.cr{display:inline-block;width:2px;height:1.05em;background:var(--acc);vertical-align:-.15em;margin-inline:1px;animation:bl 1s steps(1) infinite}
+@keyframes bl{50%{opacity:0}}
+.hint{font-size:13px;color:var(--mu);margin-top:6px}.hint .lnk{font-size:13px;padding:6px 2px}
+.vd{font-weight:600;font-size:15px}.v0{color:var(--no)}.v1{color:var(--acc)}.v2{color:var(--ok)}
+.ans{margin:2px 0 0;font-size:16px;line-height:1.5}
+@media(max-width:600px){#pv .fig svg{max-height:22vh}}
+@media(min-width:601px){#pv .fig svg{max-height:34vh}}
+.fig{background:#fff;background-image:none;border:1px solid var(--ln);border-radius:12px;padding:10px 6px}
+.fig line,.fig polygon,.fig circle,.fig path{stroke:#1c1c1c;stroke-width:1.4}
+.fig .hl{stroke:var(--acc);stroke-width:2.2}
+.fig .dsh{stroke:#a3a3a3;stroke-dasharray:3 4;opacity:1;stroke-width:1.1}
+.fig .dsh.hl{stroke:var(--acc);opacity:.75;stroke-width:1.5}
+.fig .mk{stroke-width:1;stroke:#555;fill:none}
+.fig .hlm{stroke:var(--acc);stroke-width:1.2;fill:var(--acc);fill-opacity:.13}
+.fig .dot{fill:#1c1c1c;stroke:none;r:2.2px}
+.fig text{font:italic 400 13.5px "Times New Roman",Georgia,serif;fill:#3a3a3a}
+.fig text.a{fill:var(--acc);font:italic 500 13.5px "Times New Roman",Georgia,serif}
+.fig{background-color:#fff;background-image:linear-gradient(#edf0f5 1px,transparent 1px),linear-gradient(90deg,#edf0f5 1px,transparent 1px);background-size:14px 14px;background-position:-1px -1px}
+.fig svg{max-width:360px}
+@media(max-width:600px){#pv .fig svg{max-height:26.5vh}}
+@media(min-width:601px){#pv .fig svg{max-height:41vh}}
+.ib{border:0;background:none;min-height:40px;min-width:40px;padding:8px;display:grid;place-items:center;color:var(--ink);border-radius:10px}
+.ib:hover:not(:disabled){background:var(--sf)}.ib:disabled{opacity:.25;cursor:default}
+.top{gap:4px}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.fl{display:flex;align-items:center;gap:5px;color:#ea6a1c}.fl b{color:var(--ink);font-size:18px;font-weight:600}
+.ms{border-top:1px solid var(--ln);border-bottom:1px solid var(--ln);padding:16px 0;margin:16px 0 4px}
+.big{font-size:34px;font-weight:700;letter-spacing:-.02em;line-height:1.1;display:flex;align-items:baseline;gap:10px}.big span{font-size:14px;color:var(--mu);font-weight:400;letter-spacing:0}
+.sm{display:flex;gap:6px 18px;flex-wrap:wrap;font-size:14px;color:var(--mu);margin-top:6px}.sm b{color:var(--ink);font-weight:600}
+.tile h3{display:flex;align-items:center}
+.mi{display:inline-grid;margin-inline-end:12px;color:var(--acc)}
+.tg{display:inline-flex;align-items:center;gap:12px;margin-top:24px;font-size:16px;cursor:pointer;user-select:none;position:relative}
+.tg input{position:absolute;opacity:0;width:1px;height:1px}
+.tr{width:48px;height:28px;border-radius:14px;background:#d6d6d6;position:relative;transition:background .2s}
+.tr::after{content:"";position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:right .2s}
+.tg input:checked+.tr{background:var(--ink)}.tg input:checked+.tr::after{right:23px}
+.tg input:focus-visible+.tr{outline:2px solid var(--acc);outline-offset:2px}
+#zm{position:fixed;bottom:16px;left:16px;display:none;align-items:center;gap:2px;border:1px solid var(--ln);border-radius:10px;background:var(--bg);padding:2px;z-index:5}
+@media(pointer:fine) and (min-width:700px){#zm{display:flex}}
+#zm button{border:0;min-height:34px;min-width:34px;padding:0;font-size:18px;border-radius:8px}#zm button:hover{background:var(--sf)}
+#zv{font-size:13px;color:var(--mu);min-width:42px;text-align:center}
+.done .ib{margin:8px auto 0}
+.ms{display:flex;justify-content:space-between;align-items:center;gap:12px}.ms .tg{margin-top:0;flex:none}
+.cp{margin:10px 0 0;font-size:18px;line-height:1.5;padding-top:10px;border-top:1px dashed var(--ln)}
+#fg{position:relative}.ovb{position:absolute;left:8px;bottom:8px;background:#fff;border:1px solid var(--ln)!important;border-radius:8px;padding:4px 10px!important;text-decoration:none!important;font-size:13px!important;color:var(--mu)}
+.edb{position:absolute;left:8px;top:8px;display:flex;align-items:center;gap:4px;background:#fff;border:1px solid var(--ln);border-radius:8px;min-height:30px;padding:3px 9px;font-size:13px;color:var(--mu)}.edb:hover{color:var(--ink);border-color:var(--ink)}
+.edb.inl{position:static;margin-top:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 14px}
+.chip{min-height:38px;padding:6px 11px;border-radius:8px;font-size:17px}.chip.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.erow{display:flex;gap:10px;align-items:center}.erow .pri{width:auto;flex:1}
+</style>
+</head>
+<body>
+<div id="app"><h1>שינון גיאומטריה</h1><p class="mu">טוען...</p></div>
+<script>
+{
+const RAW={t:`
+#זוויות
+זוויות צמודות~משלימות זו את זו ל-180°|t_supp
+זוויות קודקודיות~שוות זו לזו|t_vert
+#משולשים
+במשולש, מול זוויות שוות~מונחות צלעות שוות|t_isoeq
+במשולש שווה שוקיים~זוויות הבסיס שוות|t_isob
+סכום כל שתי צלעות במשולש~גדול מהצלע השלישית|t_tri
+במשולש שווה שוקיים~חוצה זווית הראש, התיכון לבסיס והגובה לבסיס~מתלכדים|t_iso
+אם במשולש חוצה זווית הוא גובה,~אז המשולש הוא שווה שוקיים|t_isoc
+אם במשולש חוצה זווית הוא תיכון,~אז המשולש הוא שווה שוקיים|t_isoc
+אם במשולש גובה הוא תיכון,~אז המשולש הוא שווה שוקיים|t_isoc
+במשולש (שאינו שווה צלעות) מול הצלע הגדולה יותר~מונחת זווית גדולה יותר|t_tri
+במשולש (שאינו שווה זוויות) מול הזווית הגדולה יותר~מונחת צלע גדולה יותר|t_tri
+סכום הזוויות של משולש~הוא 180°|t_tri
+זווית חיצונית למשולש~שווה לסכום שתי הזוויות הפנימיות שאינן צמודות לה|t_ext
+קטע אמצעים במשולש~מקביל לצלע השלישית ושווה למחציתה|t_mid
+ישר החוצה צלע אחת במשולש ומקביל לצלע שנייה,~חוצה את הצלע השלישית|t_mid
+קטע שקצותיו על שתי צלעות משולש, מקביל לצלע השלישית ושווה למחציתה,~הוא קטע אמצעים|t_mid
+#חפיפה
+משפט חפיפה צ.ז.צ:~שתי צלעות והזווית שביניהן שוות בהתאמה|t_cong
+משפט חפיפה ז.צ.ז:~שתי זוויות והצלע שביניהן שוות בהתאמה|t_cong
+משפט חפיפה צ.צ.צ:~שלוש הצלעות שוות בהתאמה|t_cong
+משפט חפיפה צ.צ.ז:~שתי צלעות והזווית שמול הגדולה מביניהן שוות בהתאמה|t_cong
+#מרובעים
+האלכסון הראשי בדלתון~חוצה את זוויות הראש, חוצה את האלכסון השני ומאונך לו|q_kite
+#ישרים מקבילים
+שני ישרים נחתכים על ידי ישר שלישי. אם יש זוג זוויות מתאימות שוות,~אז הישרים מקבילים|t_par
+שני ישרים נחתכים על ידי ישר שלישי. אם יש זוג זוויות מתחלפות שוות,~אז הישרים מקבילים|t_par
+שני ישרים נחתכים על ידי ישר שלישי. אם סכום זוג זוויות חד-צדדיות הוא 180°,~אז הישרים מקבילים|t_par
+אם שני ישרים מקבילים נחתכים על ידי ישר שלישי, כל שתי זוויות מתאימות~שוות|t_par
+אם שני ישרים מקבילים נחתכים על ידי ישר שלישי, כל שתי זוויות מתחלפות~שוות|t_par
+אם שני ישרים מקבילים נחתכים על ידי ישר שלישי, סכום כל זוג זוויות חד-צדדיות~הוא 180°|t_par
+#מרובעים
+במקבילית כל שתי זוויות נגדיות~שוות|q_par
+במקבילית כל שתי צלעות נגדיות~שוות|q_par
+במקבילית האלכסונים~חוצים זה את זה|q_par
+מרובע שבו כל זוג זוויות נגדיות שוות~הוא מקבילית|q_par
+מרובע שבו כל שתי צלעות נגדיות שוות~הוא מקבילית|q_par
+מרובע שבו זוג צלעות מקבילות ושוות~הוא מקבילית|q_par
+מרובע שאלכסוניו חוצים זה את זה~הוא מקבילית|q_par
+במעוין האלכסונים חוצים~את הזוויות|q_rhom
+מקבילית שבה אלכסון הוא חוצה זווית~היא מעוין|q_rhom
+במעוין האלכסונים~מאונכים זה לזה|q_rhom
+מקבילית שבה האלכסונים מאונכים זה לזה~היא מעוין|q_rhom
+אלכסוני המלבן~שווים זה לזה|q_rect
+מקבילית שבה האלכסונים שווים זה לזה~היא מלבן|q_rect
+בטרפז שווה שוקיים~הזוויות שליד אותו בסיס שוות|q_isotrap
+טרפז שבו הזוויות שליד אותו בסיס שוות~הוא טרפז שווה שוקיים|q_isotrap
+בטרפז שווה שוקיים האלכסונים~שווים זה לזה|q_isotrap
+טרפז בו האלכסונים שווים זה לזה~הוא טרפז שווה שוקיים|q_isotrap
+קטע האמצעים בטרפז~מקביל לבסיסים ושווה למחצית סכומם|q_tmid
+בטרפז, ישר החוצה שוק אחת ומקביל לבסיסים~חוצה את השוק השנייה|q_tmid
+#נקודות מפגש
+שלושת התיכונים במשולש~נחתכים בנקודה אחת|t_med
+נקודת חיתוך התיכונים מחלקת כל תיכון~ביחס 2:1 (החלק הקרוב לקודקוד גדול פי 2)|t_med
+כל נקודה על חוצה זווית~נמצאת במרחקים שווים משוקי הזווית|t_bisd
+אם נקודה נמצאת במרחקים שווים משני שוקי זווית,~אז היא נמצאת על חוצה הזווית|t_bisd
+שלושת חוצי הזוויות של משולש~נחתכים בנקודה אחת, שהיא מרכז המעגל החסום במשולש|c14
+בכל משולש~אפשר לחסום מעגל|c14
+כל נקודה הנמצאת על האנך האמצעי של קטע~נמצאת במרחקים שווים מקצות הקטע|t_perpb
+כל נקודה הנמצאת במרחקים שווים מקצות קטע~נמצאת על האנך האמצעי לקטע|t_perpb
+כל משולש~ניתן לחסום במעגל|c13
+במשולש, שלושת האנכים האמצעיים~נחתכים בנקודה אחת שהיא מרכז המעגל החוסם את המשולש|c13
+שלושת הגבהים במשולש~נחתכים בנקודה אחת|t_alt
+#מעגל
+ניתן לחסום מרובע במעגל אם ורק אם~סכום זוג זוויות נגדיות שווה ל-180°|c15
+אם טרפז חסום במעגל,~אז הוא טרפז שווה שוקיים|c15
+מרובע קמור חוסם מעגל אם ורק אם~סכום שתי צלעות נגדיות שווה לסכום שתי הצלעות הנגדיות האחרות|c16
+כל מצולע משוכלל~אפשר לחסום במעגל|c19
+בכל מצולע משוכלל~אפשר לחסום מעגל|c19
+דרך כל שלוש נקודות שאינן על ישר אחד~עובר מעגל אחד ויחיד|c13
+במעגל, שתי זוויות מרכזיות שוות אם ורק אם~הקשתות המתאימות להן שוות|c2
+במעגל, שתי זוויות מרכזיות שוות אם ורק אם~המיתרים המתאימים להן שווים|c2
+במעגל, מיתרים שווים אם ורק אם~הקשתות המתאימות להם שוות|c2
+מיתרים שווים~נמצאים במרחקים שווים ממרכז המעגל|c4
+מיתרים במעגל אחד הנמצאים במרחקים שווים ממרכזו~שווים זה לזה|c4
+במעגל, אם מרחקו של מיתר מהמרכז קטן ממרחקו של מיתר אחר,~אז מיתר זה ארוך מהמיתר האחר|c4
+האנך ממרכז המעגל למיתר~חוצה את המיתר, את הזווית המרכזית המתאימה ואת הקשת המתאימה|c3
+קטע ממרכז המעגל החוצה את המיתר~מאונך למיתר|c3
+במעגל, זווית היקפית שווה~למחצית הזווית המרכזית הנשענת על אותה קשת|c5
+במעגל, לזוויות היקפיות שוות~מתאימות קשתות שוות ומיתרים שווים|c7
+במעגל, לקשתות שוות~מתאימות זוויות היקפיות שוות|c7
+במעגל, כל הזוויות ההיקפיות הנשענות על אותו מיתר מאותו צד~שוות|c6
+זווית היקפית הנשענת על קוטר~היא זווית ישרה (90°)|c8
+זווית היקפית של 90°~נשענת על קוטר|c8
+במעגל, זווית פנימית שווה~למחצית סכום הקשתות הכלואות בין שוקי הזווית ובין המשכיהן|c_in
+במעגל, זווית חיצונית שווה~למחצית הפרש הקשתות הכלואות בין שוקי הזווית|c_out
+המשיק למעגל~מאונך לרדיוס בנקודת ההשקה|c9
+ישר המאונך לרדיוס בקצהו~הוא משיק למעגל|c9
+הזווית בין משיק למיתר שווה~לזווית ההיקפית הנשענת על המיתר מצדו השני|c10
+שני משיקים למעגל היוצאים מאותה נקודה~שווים זה לזה|c11
+הקטע המחבר את מרכז המעגל לנקודה שממנה יוצאים שני משיקים~חוצה את הזווית שבין המשיקים|c11
+אם שני משיקים מקבילים זה לזה,~אז הקטע המחבר את נקודות ההשקה הוא קוטר|c_ptan
+קטע המרכזים של שני מעגלים נחתכים~חוצה את המיתר המשותף ומאונך לו|c17
+נקודת ההשקה של שני מעגלים המשיקים זה לזה~נמצאת על קטע המרכזים או על המשכו|c18
+#משולש ישר זווית
+משפט פיתגורס: במשולש ישר זווית~סכום ריבועי הניצבים שווה לריבוע היתר|t_pyth
+משפט פיתגורס ההפוך: משולש שבו סכום ריבועי שתי צלעות שווה לריבוע הצלע השלישית~הוא משולש ישר זווית|t_pyth
+במשולש ישר זווית, התיכון ליתר~שווה למחצית היתר|t_rmed
+משולש שבו התיכון שווה למחצית הצלע שהוא חוצה~הוא משולש ישר זווית|t_rmed
+אם במשולש ישר זווית יש זווית חדה של 30°,~אז הניצב שמולה שווה למחצית היתר|t_3060
+אם במשולש ישר זווית ניצב שווה למחצית היתר,~אז מול ניצב זה יש זווית של 30°|t_3060
+#פרופורציה ודמיון
+משפט תאלס: שני ישרים מקבילים החותכים שוקי זווית~מקצים עליהן קטעים פרופורציוניים|t_thales
+משפט תאלס המורחב: ישר המקביל לאחת מצלעות המשולש~חותך את שתי הצלעות האחרות בקטעים פרופורציוניים|t_thales
+המשפט ההפוך לתאלס: שני ישרים המקצים על שוקי זווית ארבעה קטעים פרופורציוניים~הם ישרים מקבילים|t_thales
+חוצה זווית פנימית במשולש מחלק את הצלע שמול הזווית~לשני קטעים שהיחס ביניהם שווה ליחס הצלעות הכולאות את הזווית|t_bisr
+ישר דרך קודקוד שמחלק את הצלע שמולו ביחס של שתי הצלעות האחרות (בהתאמה)~חוצה את זווית המשולש באותו קודקוד|t_bisr
+משפט דמיון צ.ז.צ:~יחס שווה בין שתי צלעות, והזווית שביניהן שווה|t_sim
+משפט דמיון ז.ז:~שתי זוויות שוות בהתאמה|t_sim
+משפט דמיון צ.צ.צ:~יחס שווה בין שלוש הצלעות|t_sim
+במשולשים דומים, יחס הגבהים המתאימים~שווה ליחס הדמיון|t_sim
+במשולשים דומים, יחס חוצי הזוויות המתאימות~שווה ליחס הדמיון|t_sim
+במשולשים דומים, יחס התיכונים המתאימים~שווה ליחס הדמיון|t_sim
+במשולשים דומים, יחס ההיקפים~שווה ליחס הדמיון|t_sim
+במשולשים דומים, יחס רדיוסי המעגלים החוסמים~שווה ליחס הדמיון|t_sim
+במשולשים דומים, יחס רדיוסי המעגלים החסומים~שווה ליחס הדמיון|t_sim
+במשולשים דומים, יחס השטחים~שווה לריבוע יחס הדמיון|t_sim
+#מעגל
+אם במעגל שני מיתרים נחתכים,~מכפלת קטעי מיתר אחד שווה למכפלת קטעי המיתר השני|c_chords
+אם מנקודה מחוץ למעגל יוצאים שני חותכים,~מכפלת חותך אחד בחלקו החיצוני שווה למכפלת החותך השני בחלקו החיצוני|c_secs
+אם מנקודה מחוץ למעגל יוצאים חותך ומשיק,~מכפלת החותך בחלקו החיצוני שווה לריבוע המשיק|c_tansec
+#משולש ישר זווית
+במשולש ישר זווית, הניצב הוא ממוצע הנדסי~של היתר והיטל הניצב על היתר|t_hyalt
+הגובה ליתר במשולש ישר זווית הוא ממוצע הנדסי~של היטלי הניצבים על היתר|t_hyalt
+#מצולעים
+סכום הזוויות הפנימיות של מצולע קמור~הוא 180°·(n-2)|poly
+`,c:`
+#תכונות מעגל
+במעגל, כל הרדיוסים~שווים|c1
+זוויות מרכזיות שוות~נשענות על קשתות שוות ועל מיתרים שווים|c2
+רדיוס שחוצה מיתר~מאונך לו, ולהיפך|c3
+מיתרים שווים~נמצאים במרחקים שווים מהמרכז, ולהיפך|c4
+זווית היקפית שווה~למחצית הזווית המרכזית הנשענת על אותה הקשת|c5
+זוויות היקפיות הנשענות על אותה קשת~שוות זו לזו|c6
+זוויות היקפיות שוות~נשענות על מיתרים שווים, ולהיפך|c7
+זווית היקפית שנשענת על קוטר~שווה ל-90°, ולהיפך|c8
+רדיוס~מאונך למשיק בנקודת ההשקה|c9
+הזווית בין משיק למיתר~שווה לזווית ההיקפית הנשענת על המיתר מצדו השני|c10
+שני משיקים למעגל היוצאים מנקודה אחת~שווים זה לזה|c11
+הישר המחבר את הנקודה (שממנה יוצאים שני משיקים) עם מרכז המעגל~הוא חוצה הזווית שבין שני המשיקים|c11
+מרכז המעגל החוסם את המשולש~הוא מפגש האנכים האמצעיים של המשולש|c13
+מרכז המעגל החסום במשולש~הוא מפגש חוצי הזוויות של המשולש|c14
+במרובע שחסום במעגל~סכום כל שתי זוויות נגדיות הוא 180°|c15
+במרובע החוסם מעגל~סכום אורכי זוג צלעות נגדיות שווה למחצית ההיקף|c16
+קטע המרכזים של שני מעגלים נחתכים~חוצה את המיתר המשותף ומאונך לו|c17
+נקודת ההשקה של שני מעגלים המשיקים זה לזה~נמצאת על קטע המרכזים או על המשכו|c18
+כל מצולע משוכלל~ניתן לחסום על ידי מעגל, וניתן לחסום בו מעגל|c19
+`,p:`
+#חיתוך ישרים
+בין ישרים נחתכים יש שני זוגות של~זוויות קודקודיות שוות|t_vert
+בין ישרים נחתכים יש זוויות צמודות~שסכומן 180°|t_supp
+#ישר החותך שני ישרים מקבילים
+בין ישרים מקבילים וישר החותך אותם יש זוויות~מתחלפות שוות|t_par
+בין ישרים מקבילים וישר החותך אותם יש גם זוויות~מתאימות שוות|t_par
+בין ישרים מקבילים וישר החותך אותם, סכום הזוויות החד-צדדיות~הוא 180°|t_par
+#משולש
+סכום שלוש זוויות המשולש~הוא 180°|t_tri
+מול זווית גדולה יותר במשולש~מונחת צלע גדולה יותר, ולהיפך|t_tri
+#קטע אמצעים במשולש
+קטע אמצעים במשולש הוא~קטע העובר דרך שתי נקודות אמצע של צלעות המשולש|t_mid
+בכל משולש יש~שלושה קטעי אמצעים|t_mid
+כל קטע אמצעים במשולש~מקביל לצלע ושווה באורכו למחצית אורכה|t_mid
+קטע פנימי במשולש המקביל לאחת הצלעות הוא קטע אמצעים אם~הוא שווה למחצית הצלע המקבילה, או נוגע באחת מנקודות האמצע|t_mid
+#משולש ישר זווית
+זוויות משולש ישר זווית יכולות להיות מסומנות~α, ‏90°-α, ‏90°|t_pyth
+משפט פיתגורס מתקיים~רק במשולש ישר זווית: ריבוע היתר שווה לסכום ריבועי הניצבים|t_pyth
+במשולש ישר זווית שזוויותיו 30°, 60°, 90°~יחסי הצלעות הם חצי, שורש שלוש חלקי שתיים ו-1|t_3060
+התיכון ליתר במשולש ישר זווית~שווה באורכו למחצית היתר|t_rmed
+תיכון ששווה למחצית אורך הצלע שהוא חוצה~נמצא במשולש ישר זווית שהצלע הנחצית היא היתר שלו|t_rmed
+#משולש שווה שוקיים
+במשולש שווה שוקיים זוויות הבסיס~שוות זו לזו|t_isob
+במשולש שווה שוקיים, התיכון לבסיס~הוא גם גובה (ולכן אנך אמצעי לבסיס) וגם חוצה זווית הראש|t_iso
+אם במשולש מתלכדים שני קטעים מבין גובה, תיכון וחוצה זווית,~אז המשולש שווה שוקיים|t_isoc
+#משולש שווה צלעות
+במשולש שווה צלעות כל זווית~שווה ל-60°, שליש מסכום זוויות המשולש|t_equi
+במשולש שווה צלעות כל חוצה זווית~הוא גם גובה וגם תיכון|t_equi
+במשולש שווה צלעות~כל הקטעים המיוחדים (תיכון, חוצה זווית, גובה ואנך אמצעי) נפגשים בנקודה אחת|t_equi
+במשולש שווה צלעות, נקודת המפגש היא~מרכז המעגל החוסם וגם מרכז המעגל החסום|t_equi
+כל המשולשים שווי הצלעות~דומים זה לזה|t_equi
+במשולש שווה צלעות יש יחס קבוע~בין אורך הגובה לבין אורך הצלע|t_equi
+במשולש שווה צלעות, הזווית בין חוצה זווית לכל אחת משוקי הזווית~היא 30°|t_equi
+#חפיפת משולשים
+שני משולשים חופפים אם~אורכי הצלעות שלהם שווים בהתאמה (צ.צ.צ)|t_cong
+במשולשים חופפים~כל הזוויות שוות זו לזו בהתאמה|t_cong
+בכל משפט חפיפה יש תמיד~שוויון של לפחות צלע אחת בשני המשולשים|t_cong
+שלושה גדלים שווים (צלעות וזוויות) מספיקים לחפיפה~במקרים צ.ז.צ ו-ז.צ.ז|t_cong
+משולשים ישרי זווית חופפים אם~הם שווים בניצב וביתר (לפי פיתגורס שווה גם הצלע השלישית)|t_cong
+משפט החפיפה הרביעי חל כשבמשולשים שווים~צלע, צלע, והזווית שמול הצלע הגדולה (ישרה, קהה, או חדה שהיא הגדולה במשולש)|t_cong
+משולשים חופפים הם תמיד~דומים, ביחס דמיון 1:1|t_cong
+#דמיון משולשים
+שני משולשים דומים אם~יש להם אותן שלוש זוויות (ז.ז)|t_sim
+משולשים דומים זה לזה אם~יחס אורכי שלוש הצלעות המתאימות שווה|t_sim
+צלעות מתאימות במשולשים דומים~נמצאות מול הזוויות השוות|t_sim
+תנאי מספיק לדמיון לפי צ.ז.צ:~יחס שווה של שני זוגות צלעות, והזווית שביניהן שווה|t_sim
+בין משולשים דומים, יחס השטחים~שווה לריבוע יחס הדמיון|t_sim
+כל הקטעים המתאימים בשני משולשים דומים~מתייחסים זה לזה כמו יחס הדמיון|t_sim
+יחס ההיקפים של משולשים דומים~שווה ליחס הדמיון|t_sim
+יחס הגבהים המתאימים כפול יחס הצלעות המתאימות~שווה ליחס השטחים|t_sim
+#נקודת מפגש תיכונים
+שלושת התיכונים במשולש~נפגשים בנקודה פנימית אחת|t_med
+נקודת מפגש התיכונים מחלקת כל תיכון~ביחס 2:1 (החלק מהקודקוד ארוך פי 2 מהחלק שעד אמצע הצלע)|t_med
+#נקודת מפגש גבהים
+שלושת הגבהים במשולש~נפגשים בנקודה אחת|t_alt
+נקודת מפגש הגבהים יכולה להימצא מחוץ למשולש,~ובהכרח זה קורה במשולש קהה זווית|t_alt
+נקודת מפגש הגבהים מתלכדת עם נקודות המפגש של הקטעים האחרים~רק במשולש שווה צלעות|t_alt
+#נקודת מפגש חוצי זוויות
+שלושת חוצי הזוויות במשולש~נפגשים בנקודה אחת|c14
+נקודת מפגש חוצי הזוויות~היא תמיד נקודה פנימית בתוך המשולש|c14
+נקודת מפגש חוצי הזוויות במשולש היא~מרכז המעגל החסום במשולש (משיק מבפנים לשלוש הצלעות)|c14
+#נקודת מפגש אנכים אמצעיים
+נקודת מפגש האנכים האמצעיים במשולש היא~מרכז המעגל החוסם את המשולש|c13
+נקודת מפגש האנכים האמצעיים נמצאת מחוץ למשולש~במשולש קהה זווית|c13
+נקודת מפגש האנכים האמצעיים היא נקודה פנימית במשולש~רק במשולש חד זווית|c13
+במשולש ישר זווית, נקודת מפגש האנכים האמצעיים~נמצאת בדיוק באמצע היתר|c13
+נקודת מפגש האנכים האמצעיים נמצאת~במרחקים שווים (רדיוס המעגל החוסם) משלושת קודקודי המשולש|c13
+#מרובע
+סכום זוויות המרובע~הוא 360°|poly4
+מרובע חסום במעגל אם ורק אם~סכום זוויותיו הנגדיות הוא 180°|c15
+במרובע שאלכסוניו מאונכים, השטח~שווה למחצית מכפלת האלכסונים|q_rhom
+מרובע שכל צלעותיו שוות~הוא מעוין|q_rhom
+מרובע שכל זוויותיו שוות (ישרות)~הוא מלבן|q_rect
+מרובע שווה צלעות ושווה זוויות~הוא ריבוע|q_sq
+#מקבילית
+מקבילית היא מרובע~שיש בו שני זוגות של צלעות מקבילות|q_par
+במקבילית הצלעות הנגדיות~שוות זו לזו|q_par
+במקבילית הזוויות הנגדיות~שוות זו לזו|q_par
+האלכסונים במקבילית~נפגשים בנקודה אחת וחוצים זה את זה|q_par
+אם במרובע זוג צלעות נגדיות שוות ומקבילות,~אז המרובע הוא מקבילית|q_par
+אם אלכסוני מרובע חוצים זה את זה,~אז המרובע הוא מקבילית|q_par
+אם במרובע שני זוגות הצלעות הנגדיות שווים,~אז המרובע הוא מקבילית|q_par
+אם במרובע שני זוגות הזוויות הנגדיות שווים,~אז המרובע הוא מקבילית|q_par
+אם במרובע שני זוגות צלעות נגדיות מקבילים,~אז המרובע הוא מקבילית|q_par
+#מעוין
+מעוין הוא~מרובע שכל צלעותיו שוות|q_rhom
+כל מעוין הוא גם~מקבילית|q_rhom
+במעוין האלכסונים~מאונכים זה לזה|q_rhom
+במעוין האלכסונים~חוצים את זוויות הקודקודים|q_rhom
+מקבילית שאלכסוניה מאונכים~היא מעוין|q_rhom
+מקבילית שאלכסון שלה חוצה זווית קודקוד~היא מעוין|q_rhom
+#מלבן
+מלבן הוא מרובע~שיש לו ארבע זוויות ישרות|q_rect
+כדי להוכיח שמרובע הוא מלבן מספיקות שלוש זוויות ישרות,~כי הרביעית משלימה לסכום הזוויות במרובע|q_rect
+כל מלבן הוא גם~מקבילית|q_rect
+מקבילית שיש לה זווית ישרה~היא מלבן|q_rect
+במלבן האלכסונים~שווים זה לזה וחוצים זה את זה|q_rect
+מקבילית שאלכסוניה שווים~היא מלבן|q_rect
+מרובע שאלכסוניו חוצים זה את זה ושווים זה לזה~הוא מלבן|q_rect
+#ריבוע
+ריבוע הוא~מלבן וגם מעוין|q_sq
+בריבוע~כל הזוויות ישרות וכל הצלעות שוות|q_sq
+היחס בין אלכסון הריבוע לצלעו~קבוע, והוא שורש 2|q_sq
+הזווית בין אלכסון הריבוע לצלעו~קבועה, ומידתה 45°|q_sq
+כל הריבועים~דומים זה לזה|q_sq
+#דלתון
+דלתון הוא מרובע~שיש בו שני זוגות שונים של צלעות סמוכות שוות|q_kite
+אלכסון אחד בדלתון הוא~בסיס משותף לשני משולשים שווי שוקיים|q_kite
+האלכסון השני בדלתון~חוצה את זוויות הראש, חוצה את אלכסון הבסיס ומאונך לו|q_kite
+כל מעוין הוא מקרה פרטי של~דלתון|q_kite
+אם במרובע אחד האלכסונים הוא בסיס משותף לשני משולשים שווי שוקיים,~אז המרובע הוא דלתון|q_kite
+#טרפז
+טרפז הוא מרובע~שיש בו זוג אחד בלבד של צלעות נגדיות מקבילות|q_trap
+טרפז אינו מקבילית,~ומקבילית אינה טרפז|q_trap
+בטרפז שווה שוקיים, הזוויות הסמוכות לאותו בסיס~שוות זו לזו|q_isotrap
+אם בטרפז הזוויות הסמוכות לבסיס שוות,~אז הוא טרפז שווה שוקיים|q_isotrap
+בטרפז שווה שוקיים, האלכסונים~שווים זה לזה|q_isotrap
+אם בטרפז האלכסונים שווים,~אז הוא טרפז שווה שוקיים|q_isotrap
+בטרפז ישר זווית יש~שתי זוויות ישרות בלבד|q_rtrap
+טרפז ישר זווית אינו מלבן,~ומלבן אינו טרפז ישר זווית|q_rtrap
+#קטע אמצעים בטרפז
+קטע אמצעים בטרפז הוא~קטע המחבר את נקודות האמצע של שתי השוקיים|q_tmid
+קטע אמצעים בטרפז~מקביל לבסיסים ושווה למחצית סכום הבסיסים|q_tmid
+קטע בטרפז שמקביל לבסיסים ועובר דרך אמצע שוק אחת~הוא קטע אמצעים בטרפז|q_tmid
+`};
+const MN={t:'משפטים',c:'תכונות מעגל',p:'תכונות מצולעים',x:'משולב'};
+const DESC={t:'רשימת המשפטים המלאה',c:'19 תכונות עם שרטוטים',p:'משולשים, מרובעים ונקודות מפגש',x:'הכול יחד, עם חזרה מרווחת על מה שחלש'};
+const BY={},GR={},ALL=[];
+for(const m of ['t','c','p']){let topic='',i=0;BY[m]=RAW[m].trim().split('\n').map(s=>s.trim()).filter(Boolean).flatMap(s=>{if(s[0]=='#'){topic=s.slice(1);return[]}const[x,dg]=s.split('|');const[q,a,sf]=x.split('~');return[{id:m+i,i:i++,m,topic,q:q.trim(),a:a.trim(),s:(sf||'').trim(),dg,o:[q.trim(),a.trim(),(sf||'').trim()]}]});GR[m]=[];for(let k=0;k<BY[m].length;k+=10)GR[m].push(BY[m].slice(k,k+10));ALL.push(...BY[m])}
+
+/* ---------- diagrams ---------- */
+const O=[120,90],R=68,f=n=>Math.round(n*10)/10,pt=p=>f(p[0])+' '+f(p[1]);
+const P=(d,c=O,r=R)=>{const a=d*Math.PI/180;return[c[0]+r*Math.cos(a),c[1]-r*Math.sin(a)]};
+const sub=(a,b)=>[a[0]-b[0],a[1]-b[1]],add=(a,b)=>[a[0]+b[0],a[1]+b[1]],mul=(a,k)=>[a[0]*k,a[1]*k],nrm=v=>{const l=Math.hypot(v[0],v[1])||1;return[v[0]/l,v[1]/l]},mid=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2],dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+const L=(a,b,c='')=>`<line x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}" class="${c}"/>`;
+const PG=(ps,c='')=>`<polygon points="${ps.map(p=>f(p[0])+','+f(p[1])).join(' ')}" class="${c}"/>`;
+const CI=(c,r,cl='')=>`<circle cx="${f(c[0])}" cy="${f(c[1])}" r="${f(r)}" class="${cl}"/>`;
+const DT=p=>`<circle cx="${f(p[0])}" cy="${f(p[1])}" r="2.6" class="dot"/>`;
+const T=(p,s,dx=0,dy=0,c='')=>`<text x="${f(p[0]+dx)}" y="${f(p[1]+dy)}" class="${c}">${s}</text>`;
+const TL=(p,s,c=O,k=11)=>{const u=nrm(sub(p,c));return T(add(p,mul(u,k)),s)};
+const RA=(p,a,b,s=8)=>{const u=mul(nrm(sub(a,p)),s),v=mul(nrm(sub(b,p)),s);return`<path d="M${pt(add(p,u))}L${pt(add(add(p,u),v))}L${pt(add(p,v))}" class="mk"/>`};
+const AN=(p,a,b,r=16,c='mk')=>{const u=nrm(sub(a,p)),v=nrm(sub(b,p)),cr=u[0]*v[1]-u[1]*v[0];return`<path d="M${pt(p)}L${pt(add(p,mul(u,r)))}A${r} ${r} 0 0 ${cr>0?1:0} ${pt(add(p,mul(v,r)))}Z" class="${c}"/>`};
+const TK=(a,b,n=1)=>{const m=mid(a,b),u=nrm(sub(b,a)),q=[-u[1],u[0]];let s='';for(let i=0;i<n;i++){const o=add(m,mul(u,(i-(n-1)/2)*4));s+=L(add(o,mul(q,-5)),add(o,mul(q,5)),'mk')}return s};
+const foot=(p,a,b)=>{const d=sub(b,a),t=((p[0]-a[0])*d[0]+(p[1]-a[1])*d[1])/(d[0]**2+d[1]**2);return add(a,mul(d,t))};
+const ix=(a,b,c,d)=>{const r=sub(b,a),s=sub(d,c),den=r[0]*s[1]-r[1]*s[0],t=((c[0]-a[0])*s[1]-(c[1]-a[1])*s[0])/den;return add(a,mul(r,t))};
+const lc=(F,Q,c=O,r=R)=>{const d=nrm(sub(Q,F)),w=sub(F,c),b=w[0]*d[0]+w[1]*d[1],k=w[0]**2+w[1]**2-r*r,h=Math.sqrt(Math.max(b*b-k,0));return[add(F,mul(d,-b-h)),add(F,mul(d,-b+h))]};
+const tri3=(A,B,C)=>PG([A,B,C])+TL(A,'A',cen(A,B,C))+TL(B,'B',cen(A,B,C))+TL(C,'C',cen(A,B,C));
+const cen=(A,B,C)=>[(A[0]+B[0]+C[0])/3,(A[1]+B[1]+C[1])/3];
+const quad=(ps,n='ABCD')=>{const c=mul(ps.reduce(add,[0,0]),1/ps.length);return PG(ps)+ps.map((p,i)=>TL(p,n[i],c)).join('')};
+const G={
+c1(){const A=P(60),B=P(100),E=P(180),F=P(0);return CI(O,R)+L(O,A,'hl')+L(O,B,'hl')+L(E,F,'hl')+DT(O)+T(O,'O',0,11)+TL(A,'A')+TL(B,'B')+TL(E,'E')+TL(F,'F')},
+c2(){const A=P(115),B=P(55),C=P(-25),D=P(-85);return CI(O,R)+L(O,A)+L(O,B)+L(O,C)+L(O,D)+L(A,B,'hl')+L(C,D,'hl')+AN(O,A,B,14,'mk hlm')+AN(O,C,D,14,'mk hlm')+DT(O)+T(O,'O',-12,0)+TL(A,'A')+TL(B,'B')+TL(C,'C')+TL(D,'D')},
+c3(){const A=P(150),B=P(30),E=mid(A,B),C=P(90);return CI(O,R)+L(A,B)+L(O,C,'hl')+RA(E,B,O)+TK(A,E)+TK(E,B)+DT(O)+T(O,'O',0,11)+TL(A,'A')+TL(B,'B')+TL(C,'C')+T(E,'E',-9,9)},
+c4(){const A=P(140),B=P(40),C=P(-40),D=P(-140),E=mid(A,B),F=mid(C,D);return CI(O,R)+L(A,B)+L(C,D)+L(O,E,'hl')+L(O,F,'hl')+RA(E,B,O)+RA(F,C,O)+TK(A,B)+TK(C,D)+DT(O)+T(O,'O',-10,0)+TL(A,'A')+TL(B,'B')+TL(C,'C')+TL(D,'D')},
+c5(){const A=P(210),B=P(-30),C=P(95);return CI(O,R)+L(C,A)+L(C,B)+L(O,A,'hl')+L(O,B,'hl')+AN(C,A,B,20,'mk hlm')+AN(O,A,B,14,'mk hlm')+DT(O)+T(O,'O',0,-10)+T(O,'2x',0,24,'a')+T(C,'x',2,30,'a')+TL(A,'A')+TL(B,'B')+TL(C,'C')},
+c6(){const A=P(215),B=P(-35),V=[P(60),P(100),P(145)];return CI(O,R)+L(A,B,'hl')+V.map(v=>L(v,A)+L(v,B)+AN(v,A,B,15,'mk hlm')+T(add(v,mul(nrm(sub(mid(A,B),v)),28)),'x',0,0,'a')).join('')+TL(A,'A')+TL(B,'B')},
+c7(){const A=P(170),B=P(110),E=P(-60),C=P(50),D=P(-10),F=P(-130);return CI(O,R)+L(A,B,'hl')+L(C,D,'hl')+L(E,A)+L(E,B)+L(F,C)+L(F,D)+AN(E,A,B,18,'mk hlm')+AN(F,C,D,18,'mk hlm')+TK(A,B)+TK(C,D)+TL(A,'A')+TL(B,'B')+TL(C,'C')+TL(D,'D')+TL(E,'E')+TL(F,'F')},
+c8(){const E=P(180),F=P(0),A=P(62);return CI(O,R)+L(E,F,'hl')+L(A,E)+L(A,F)+RA(A,E,F)+DT(O)+T(O,'O',0,11)+TL(A,'A')+TL(E,'E')+TL(F,'F')},
+c9(){const A=P(45),u=nrm(sub(A,O)),t=[-u[1],u[0]];return CI(O,R)+L(add(A,mul(t,-70)),add(A,mul(t,70)))+L(O,A,'hl')+RA(A,O,add(A,mul(t,30)))+DT(O)+T(O,'O',0,11)+TL(A,'A')},
+c10(){const A=P(65),E=P(-60),C=P(195),u=nrm(sub(A,O));let t=[-u[1],u[0]];if(t[0]*(E[0]-A[0])+t[1]*(E[1]-A[1])<0)t=mul(t,-1);return CI(O,R)+L(add(A,mul(t,-60)),add(A,mul(t,75)))+L(A,E,'hl')+L(C,A)+L(C,E)+AN(A,add(A,mul(t,30)),E,18,'mk hlm')+AN(C,A,E,20,'mk hlm')+TL(A,'A')+TL(E,'E')+TL(C,'C')},
+c11(){const F=[222,90],th=Math.acos(R/dist(F,O))*180/Math.PI,A=P(th),E=P(-th);return CI(O,R)+L(F,A,'hl')+L(F,E,'hl')+L(O,F,'dsh')+L(O,A)+L(O,E)+RA(A,O,F)+RA(E,O,F)+AN(F,A,O,24,'mk hlm')+AN(F,O,E,28,'mk hlm')+TK(F,A)+TK(F,E)+DT(O)+T(O,'O',-10,0)+TL(A,'A')+TL(E,'E')+T(F,'F',8,0)},
+c13(){const A=P(105),B=P(-25),C=P(215);return CI(O,R)+tri3(A,B,C)+[[A,B],[B,C],[C,A]].map(([a,b])=>{const M=mid(a,b);return L(M,add(O,mul(nrm(sub(O,M)),22)),'dsh hl')+RA(M,b,O,6)}).join('')+DT(O)+T(O,'O',10,-6)},
+c14(){const A=[30,160],B=[214,160],C=[96,22],a=dist(B,C),b=dist(A,C),c=dist(A,B),s=a+b+c,I=[(a*A[0]+b*B[0]+c*C[0])/s,(a*A[1]+b*B[1]+c*C[1])/s],r=dist(I,foot(I,A,B));return CI(I,r,'hl')+tri3(A,B,C)+[A,B,C].map(v=>L(v,add(I,mul(nrm(sub(I,v)),18)),'dsh')).join('')+DT(I)+T(I,'O',10,-4)},
+c15(){const A=P(115),B=P(35),C=P(-70),D=P(200);return CI(O,R)+quad([A,B,C,D])+AN(A,B,D,16,'mk hlm')+AN(C,B,D,16,'mk hlm')+T(add(A,mul(nrm(sub(O,A)),34)),'180°-x',0,0,'a')+T(add(C,mul(nrm(sub(O,C)),30)),'x',0,0,'a')},
+c16(){const c=[120,92],r=50,an=[110,20,-60,-150],ln=an.map(d=>{const q=P(d,c,r),u=nrm(sub(q,c));return[q,add(q,[-u[1],u[0]])]}),V=an.map((_,i)=>{const j=(i+1)%4;return ix(...ln[i],...ln[j])});return CI(c,r)+quad([V[3],V[0],V[1],V[2]])+ln.map(l=>DT(l[0])).join('')},
+c17(){const N=[88,90],M=[160,90],r1=46,r2=58,d=72,a=(r1*r1-r2*r2+d*d)/(2*d),h=Math.sqrt(r1*r1-a*a),X=[N[0]+a,90],A=[X[0],90-h],B=[X[0],90+h];return CI(N,r1)+CI(M,r2)+L(A,B)+L(N,M,'hl')+RA(X,A,M,7)+TK(A,X)+TK(X,B)+DT(N)+DT(M)+T(N,'N',0,-10)+T(M,'M',0,-10)+T(A,'A',0,-9)+T(B,'B',0,10)},
+c18(){const N=[74,90],M=[170,90],C=[114,90];return CI(N,40)+CI(M,56)+L(N,M,'hl')+DT(N)+DT(M)+DT(C)+T(N,'N',0,-10)+T(M,'M',0,-10)+T(C,'C',7,-9)},
+c19(){const a=[0,60,120,180,240,300],I=a.map(d=>P(d)),Q=a.map(d=>P(d,O,R/Math.cos(Math.PI/6)));return CI(O,R)+PG(I,'hl')+PG(Q)+I.map(p=>L(O,p,'dsh')).join('')+DT(O)},
+c_in(){const A=P(140),B=P(-30),C=P(60),D=P(230),X=ix(A,B,C,D),arc=(a,b)=>`<path d="M${pt(P(a))}A${R} ${R} 0 0 0 ${pt(P(b))}" class="hl"/>`;return CI(O,R)+arc(60,140)+arc(-130,-30)+L(A,B)+L(C,D)+AN(X,A,C,14,'mk hlm')+DT(X)+TL(A,'A')+TL(B,'B')+TL(C,'C')+TL(D,'D')},
+c_out(){const F=[234,90],[a1,a2]=lc(F,P(40)),[b1,b2]=lc(F,P(-40));return CI(O,R)+L(F,a2)+L(F,b2)+AN(F,a2,b2,22,'mk hlm')+DT(a1)+DT(b1)+DT(a2)+DT(b2)+T(F,'F',-2,-10)},
+c_ptan(){const A=P(90),B=P(-90);return CI(O,R)+L([20,22],[220,22])+L([20,158],[220,158])+L(A,B,'hl')+RA(A,O,[200,22])+RA(B,O,[200,158])+DT(O)+T(O,'O',10,0)+T(A,'A',10,-8)+T(B,'B',10,9)},
+c_chords(){const A=P(140),B=P(-30),C=P(60),D=P(230),X=ix(A,B,C,D);return CI(O,R)+L(A,X,'hl')+L(X,B,'hl')+L(C,D)+DT(X)+T(X,'X',0,14)+TL(A,'A')+TL(B,'B')+TL(C,'C')+TL(D,'D')},
+c_secs(){const F=[228,158],[a1,a2]=lc(F,[60,112]),[b1,b2]=lc(F,[80,40]);return CI(O,R)+L(F,a2,'hl')+L(F,b2)+DT(a1)+DT(a2)+DT(b1)+DT(b2)+T(F,'F',4,10)},
+c_tansec(){const F=[228,158],d=dist(F,O),base=Math.atan2(-(F[1]-O[1]),F[0]-O[0])*180/Math.PI,th=Math.acos(R/d)*180/Math.PI,A=P(base-th),[s1,s2]=lc(F,[60,112]);return CI(O,R)+L(F,A,'hl')+RA(A,O,F,7)+L(F,s2)+L(O,A,'dsh')+DT(s1)+DT(s2)+DT(A)+T(F,'F',4,10)+TL(A,'A')},
+t_supp(){const B=[120,135],C=[168,42];return L([18,135],[222,135])+L(B,C,'hl')+AN(B,[222,135],C,18,'mk hlm')+AN(B,C,[18,135],26,'mk')+T(B,'α',34,-14,'a')+T(B,'180°-α',-44,-20)},
+t_vert(){const X=[120,90],a=[30,40],b=[210,140],c=[30,140],d=[210,40];return L(a,b)+L(c,d)+AN(X,d,b,18,'mk hlm')+AN(X,c,a,18,'mk hlm')+T(X,'α',32,0,'a')+T(X,'α',-32,0,'a')},
+t_par(){const p=[70,172],q=[172,12],X1=ix(p,q,[0,60],[1,60]),X2=ix(p,q,[0,125],[1,125]);return L([15,60],[225,60])+L([15,125],[225,125])+L(p,q)+AN(X1,[225,60],q,16,'mk hlm')+AN(X2,[225,125],q,16,'mk hlm')+AN(X2,[15,125],p,16,'mk hlm')+T(X1,'α',22,-10,'a')+T(X2,'α',22,-10,'a')+T(X2,'α',-22,12,'a')},
+t_tri(){const A=[30,150],B=[210,150],C=[135,30];return tri3(A,B,C)+AN(A,B,C,20)+AN(B,C,A,20)+AN(C,A,B,18)},
+t_ext(){const A=[25,150],B=[165,150],C=[100,35];return tri3(A,B,C)+L(B,[232,150],'dsh')+AN(B,[232,150],C,18,'mk hlm')+AN(A,B,C,18)+AN(C,A,B,16)},
+t_isob(){const A=[120,22],B=[45,158],C=[195,158];return tri3(A,B,C)+AN(B,C,A,24,'mk hlm')+AN(C,A,B,24,'mk hlm')+T(B,'α',36,-10,'a')+T(C,'α',-36,-10,'a')},
+t_isoeq(){const A=[120,22],B=[45,158],C=[195,158];return tri3(A,B,C)+L(A,B,'hl')+L(A,C,'hl')+AN(B,C,A,24)+AN(C,A,B,24)+T(B,'α',36,-10)+T(C,'α',-36,-10)},
+t_iso(){const A=[120,22],B=[45,158],C=[195,158],H=[120,158];return tri3(A,B,C)+L(A,H,'hl')+RA(H,C,A)+TK(B,H)+TK(H,C)+AN(A,B,H,28,'mk hlm')+AN(A,H,C,32,'mk hlm')+T(H,'H',0,12)},
+t_isoc(){const A=[120,22],B=[45,158],C=[195,158],H=[120,158];return tri3(A,B,C)+L(A,B,'hl')+L(A,C,'hl')+L(A,H)+RA(H,C,A)+AN(A,B,H,28)+AN(A,H,C,32)+T(H,'H',0,12)},
+t_mid(){const A=[120,22],B=[25,158],C=[215,158],D=mid(A,B),E=mid(A,C);return tri3(A,B,C)+L(D,E,'hl')+TK(A,D)+TK(D,B)+TK(A,E,2)+TK(E,C,2)+T(D,'D',-10,0)+T(E,'E',10,0)},
+t_med(){const A=[110,22],B=[25,158],C=[215,158],g=cen(A,B,C);return tri3(A,B,C)+L(A,mid(B,C),'hl')+L(B,mid(A,C),'hl')+L(C,mid(A,B),'hl')+DT(g)+T(g,'G',10,-6)},
+t_alt(){const A=[95,25],B=[25,158],C=[215,158],a=foot(A,B,C),b=foot(B,A,C),c=foot(C,A,B),H=ix(A,a,B,b);return tri3(A,B,C)+L(A,a,'hl')+L(B,b,'hl')+L(C,c,'hl')+RA(a,C,A,6)+RA(b,C,B,6)+RA(c,B,C,6)+DT(H)+T(H,'H',10,4)},
+t_bisd(){const V=[25,150],r1=[225,150],r2=[205,40],u=nrm(add(nrm(sub(r1,V)),nrm(sub(r2,V)))),Pp=add(V,mul(u,135)),F1=foot(Pp,V,r1),F2=foot(Pp,V,r2);return L(V,r1)+L(V,r2)+L(V,add(V,mul(u,200)),'dsh')+L(Pp,F1,'hl')+L(Pp,F2,'hl')+RA(F1,V,Pp,7)+RA(F2,V,Pp,7)+TK(Pp,F1)+TK(Pp,F2)+DT(Pp)+T(Pp,'P',10,-4)+AN(V,r1,Pp,34)+AN(V,Pp,r2,40)},
+t_perpb(){const A=[45,145],B=[195,145],M=[120,145],Pp=[120,40];return L(A,B)+L([120,168],[120,18],'dsh')+RA(M,B,Pp)+L(Pp,A,'hl')+L(Pp,B,'hl')+TK(A,M)+TK(M,B)+TK(Pp,A,2)+TK(Pp,B,2)+DT(Pp)+T(Pp,'P',0,-11)+T(A,'A',-9,4)+T(B,'B',9,4)},
+t_pyth(){const C=[45,150],A=[45,40],B=[205,150];return tri3(A,B,C)+RA(C,A,B)+T(mid(A,C),'a',-11,0,'a')+T(mid(C,B),'b',0,13,'a')+T(mid(A,B),'c',9,-9,'a')},
+t_rmed(){const C=[45,150],A=[45,40],B=[205,150],M=mid(A,B);return tri3(A,B,C)+RA(C,A,B)+L(C,M,'hl')+TK(A,M)+TK(M,B)+TK(C,M)+T(M,'M',9,-8)},
+t_3060(){const C=[40,150],B=[40,62],A=[192,150];return tri3(A,B,C)+RA(C,B,A)+L(C,B,'hl')+AN(A,B,C,30,'mk hlm')+T(A,'30°',-46,-9,'a')+AN(B,C,A,16)+T(B,'60°',13,26)},
+t_thales(){const V=[20,160],e1=[228,160],e2=[205,30],d=[40,-110],p1=[95,160],p2=[170,160],q1=ix(p1,add(p1,d),V,e2),q2=ix(p2,add(p2,d),V,e2);return L(V,e1)+L(V,e2)+L(p1,q1,'hl')+L(p2,q2,'hl')+T(mid(V,p1),'a',0,12,'a')+T(mid(p1,p2),'b',0,12,'a')+T(mid(V,q1),'c',-8,-8,'a')+T(mid(q1,q2),'d',-8,-8,'a')},
+t_bisr(){const A=[95,25],B=[25,158],C=[215,158],D=add(B,mul(sub(C,B),dist(A,B)/(dist(A,B)+dist(A,C))));return tri3(A,B,C)+L(A,D,'hl')+AN(A,B,D,22,'mk hlm')+AN(A,D,C,26,'mk hlm')+T(D,'D',0,12)},
+t_sim(){const a=[[20,150],[90,150],[45,95]],k=1.64,b=a.map(p=>[110+(p[0]-20)*k,160+(p[1]-150)*k]);return PG(a)+PG(b)+[a,b].map(t=>AN(t[0],t[1],t[2],12,'mk hlm')+AN(t[1],t[2],t[0],12)).join('')},
+t_cong(){const a=[[15,150],[105,150],[40,60]],b=a.map(p=>[p[0]+115,p[1]]);return PG(a)+PG(b)+[a,b].map(t=>TK(t[0],t[1])+TK(t[1],t[2],2)+TK(t[2],t[0],3)).join('')},
+t_hyalt(){const A=[25,150],B=[215,150],C=[80,150-Math.sqrt(95*95-40*40)],H=[80,150];return tri3(A,B,C)+L(C,H,'hl')+RA(H,B,C,7)+RA(C,A,B,7)+T(H,'H',0,12)},
+t_equi(){const A=[120,22],B=[40,160],C=[200,160],g=cen(A,B,C);return tri3(A,B,C)+CI(g,46,'hl')+L(A,mid(B,C),'dsh')+L(B,mid(A,C),'dsh')+L(C,mid(A,B),'dsh')+TK(A,B)+TK(B,C)+TK(C,A)+DT(g)},
+q_par(){const A=[25,145],B=[165,145],C=[215,40],D=[75,40];return quad([A,B,C,D])+L(A,C,'dsh')+L(B,D,'dsh')+TK(A,B)+TK(D,C)+TK(B,C,2)+TK(A,D,2)},
+q_rhom(){const A=[120,18],B=[205,90],C=[120,162],D=[35,90];return quad([A,B,C,D])+L(A,C,'hl')+L(B,D,'hl')+RA([120,90],B,A)+TK(A,B)+TK(B,C)+TK(C,D)+TK(D,A)},
+q_rect(){const A=[35,140],B=[205,140],C=[205,40],D=[35,40];return quad([A,B,C,D])+L(A,C,'hl')+L(B,D,'hl')+RA(A,B,D)+RA(B,C,A)+RA(C,D,B)+RA(D,A,C)},
+q_sq(){const A=[60,150],B=[180,150],C=[180,30],D=[60,30];return quad([A,B,C,D])+L(A,C,'hl')+L(B,D,'hl')+RA(A,B,D)+RA(C,D,B)+TK(A,B)+TK(B,C)+TK(C,D)+TK(D,A)+AN(A,B,C,24,'mk hlm')+T(A,'45°',40,-10,'a')},
+q_kite(){const A=[120,18],B=[180,72],C=[120,165],D=[60,72];return quad([A,B,C,D])+L(A,C,'hl')+L(B,D)+RA([120,72],B,A,7)+TK(A,B)+TK(A,D)+TK(B,C,2)+TK(D,C,2)},
+q_trap(){return quad([[20,150],[220,150],[170,45],[55,45]])},
+q_rtrap(){const A=[40,150],B=[215,150],C=[150,45],D=[40,45];return quad([A,B,C,D])+RA(A,B,D)+RA(D,A,C)},
+q_isotrap(){const A=[30,150],B=[210,150],C=[160,45],D=[80,45];return quad([A,B,C,D])+L(A,C,'dsh')+L(B,D,'dsh')+AN(A,B,D,18,'mk hlm')+AN(B,C,A,18,'mk hlm')+TK(A,D)+TK(B,C)},
+q_tmid(){const A=[20,150],B=[220,150],C=[170,45],D=[65,45],M=mid(A,D),N=mid(B,C);return quad([A,B,C,D])+L(M,N,'hl')+TK(A,M)+TK(M,D)+TK(B,N,2)+TK(N,C,2)},
+poly(){const c=[120,96],V=[0,1,2,3,4].map(k=>P(90+72*k,c,76));return PG(V)+L(V[0],V[2],'dsh hl')+L(V[0],V[3],'dsh hl')},
+poly4(){const V=[[40,140],[200,150],[175,40],[70,55]];return quad(V)+V.map((p,i)=>AN(p,V[(i+1)%4],V[(i+3)%4],14,'mk hlm')).join('')}
+};
+const svgCache={};
+const fig=k=>{if(!k||!G[k])return'';if(!svgCache[k])svgCache[k]=`<div class="fig"><svg viewBox="0 0 240 180" role="img" aria-label="שרטוט">${G[k]()}</svg></div>`;return svgCache[k]};
+
+/* ---------- state ---------- */
+const KEY='geo-memo-v1',MAST=4,DAY=864e5,IV=[0,6e5,DAY,3*DAY,7*DAY,14*DAY,30*DAY];
+let S={cards:{},xp:0,streak:0,last:'',diag:true,t:0};
+try{const r=JSON.parse(localStorage.getItem(KEY));if(r&&r.cards)S=Object.assign(S,r)}catch(e){}
+const cs=id=>S.cards[id]||(S.cards[id]={l:0,b:0,d:0,w:0});
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+let ref=null,ready=false,dirty=false,busy=false,tmr=0;
+function save(){S.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}dirty=true;clearTimeout(tmr);tmr=setTimeout(flush,1500)}
+function flush(){if(!ref||!ready||busy||!dirty)return;busy=true;dirty=false;ref.set({s:JSON.stringify(S)}).catch(()=>{dirty=true}).finally(()=>{busy=false;if(dirty)tmr=setTimeout(flush,1500)})}
+(async()=>{try{if(!window.claude||!claude.use)return;const db=await claude.use('db');if(!db)return;const u=await claude.use('user');const id=u&&await u.id();if(!id)return;ref=db.collection('data/users/'+id).doc('progress');const sn=await ref.get();if(sn.exists){const d=sn.data();const r=d&&d.s?JSON.parse(d.s):null;if(r&&r.cards&&(r.t||0)>(S.t||0)){S=Object.assign({cards:{},xp:0,streak:0,last:'',diag:true,t:0},r);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(view!='play')render()}}ready=true;if(dirty)flush();else if(S.t){dirty=true;flush()}}catch(e){}})();
+
+/* ---------- helpers ---------- */
+const $=document.getElementById('app');
+const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const pct=cards=>cards.length?Math.round(100*cards.reduce((s,c)=>s+Math.min(cs(c.id).l,MAST),0)/(MAST*cards.length)):0;
+const gDone=g=>g.every(c=>cs(c.id).l>=MAST);
+const unlocked=(m,i)=>i==0||gDone(GR[m][i-1]);
+const known=c=>{const s=cs(c.id);return s.l>=MAST||s.b>=2};
+const dotCol=c=>{const s=cs(c.id),v=Math.max(s.l/MAST,s.b/4);return v<=0?'':`background:color-mix(in srgb,var(--acc) ${Math.round(Math.min(v,1)*100)}%,var(--sf))`};
+let view='home',M=null,Gi=0,Q=null,last=[],combo=0,sess=0,sessOk=0;
+
+function render(){applyZ();applyEd();view=='home'?home():view=='mode'?mode():play()}
+const SV=(d,w=22)=>`<svg viewBox="0 0 24 24" width="${w}" height="${w}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const FLAME=SV('<path d="M12 21c-3.9 0-7-2.8-7-6.6 0-3.1 2.1-5.2 3.6-7.1.4 1.6 1.3 2.8 2.6 3.4-.3-3.2 1.2-6.2 3.8-7.7.2 2.6 1.4 4.4 2.9 6.1 1.3 1.5 2.1 3.1 2.1 5.3 0 3.8-3.1 6.6-7 6.6z"/><path d="M12 21c-1.7 0-3-1.2-3-2.9 0-1.5 1-2.6 2-3.6.4 1 1.2 1.6 2 1.8.6.9 2 1.4 2 2.6 0 1.1-1.3 2.1-3 2.1z"/>');
+const ICO={t:SV('<path d="M12 4l8.5 15h-17z"/>'),c:SV('<circle cx="12" cy="12" r="8.5"/><path d="M12 12l6-6"/>'),p:SV('<path d="M7.5 4.2h9L21 12l-4.5 7.8h-9L3 12z"/>'),x:SV('<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5l7.4 12.75H4.6z"/>')};
+const zm=document.createElement('div');zm.id='zm';zm.innerHTML='<button id="zo" aria-label="הקטן">−</button><span id="zv"></span><button id="zi" aria-label="הגדל">+</button>';document.body.appendChild(zm);
+function applyZ(){if(S.zoom==null)S.zoom=innerWidth>1200?1.2:1;document.getElementById('app').style.zoom=S.zoom;document.getElementById('zv').textContent=Math.round(S.zoom*100)+'%'}
+const setZ=d=>{S.zoom=Math.min(1.8,Math.max(.8,Math.round((S.zoom+d)*10)/10));applyZ();save()};
+['zo','zi'].forEach((id,i)=>{const b=document.getElementById(id);b.addEventListener('pointerdown',e=>e.preventDefault());b.onclick=()=>setZ(i?.1:-.1)});
+function home(){
+ view='home';applyZ();applyEd();
+ const pc=a=>Math.round(100*a.filter(known).length/a.length);
+ $.innerHTML=`<div class="hd"><h1>שינון גיאומטריה</h1><div class="fl" title="ימים ברצף">${FLAME}<b>${S.streak}</b></div></div>
+ <div class="ms"><div><div class="big">${pc(ALL)}%<span>שליטה כוללת</span></div><div class="sm">${['t','c','p'].map(m=>`<span>${MN[m]} <b>${pc(BY[m])}%</b></span>`).join('')}</div></div><label class="tg"><input type="checkbox" id="dg" ${S.diag?'checked':''}><span class="tr"></span>שרטוטים</label></div>
+ ${['t','c','p','x'].map(m=>{const cards=m=='x'?ALL:BY[m],k=cards.filter(known).length,due=m=='x'?ALL.filter(c=>{const s=cs(c.id);return(s.b>0||s.l>0)&&s.d<=Date.now()}).length:0;return`<button class="tile" data-m="${m}"><div class="row"><h3><span class="mi">${ICO[m]}</span>${MN[m]}</h3><span class="mu">${m=='x'?(due?due+' לחזרה':''):k+'/'+cards.length}</span></div><div class="bar"><i style="width:${Math.round(100*k/cards.length)}%"></i></div></button>`}).join('')}`;
+ $.querySelectorAll('.tile').forEach(b=>b.onclick=()=>{M=b.dataset.m;if(M=='x'){Gi=-1;RV=false;sess=0;sessOk=0;combo=0;last=[];view='play';next()}else{view='mode';mode()}});
+ document.getElementById('dg').onchange=e=>{S.diag=e.target.checked;save()};
+}
+function mode(){
+ const gs=GR[M];
+ $.innerHTML=`<div class="top"><button class="ib" id="bk" aria-label="חזרה">${SV('<path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M9 16l-4-4 4-4"/><path d="M5 12h10"/>')}</button></div><h2>${MN[M]}</h2><p class="mu">${BY[M].length} כרטיסים ב-${gs.length} קבוצות. קבוצה נפתחת רק אחרי ששולטים בקודמת.</p>
+ <div class="dots">${BY[M].map(c=>`<i style="${dotCol(c)}" title="${c.topic}"></i>`).join('')}</div>
+ ${gs.map((g,i)=>{const u=unlocked(M,i),d=gDone(g),p=pct(g);return`<button class="tile ${u?'':'lock'}" data-g="${i}" ${u?'':'disabled'}><div class="row"><h3>קבוצה ${i+1}</h3><span class="mu">${d?'הושלמה · חזרה':u?p+'%':'נעולה'}</span></div><div class="mu">${[...new Set(g.map(c=>c.topic))].join(' · ')}</div><div class="bar"><i style="width:${p}%"></i></div></button>`}).join('')}`;
+ document.getElementById('bk').onclick=home;
+ $.querySelectorAll('.tile[data-g]').forEach(b=>{if(!b.disabled)b.onclick=()=>{Gi=+b.dataset.g;combo=0;last=[];RV=gDone(GR[M][Gi]);RQ=RV?shuf([...GR[M][Gi]]):[];view='play';next()}});
+}
+
+/* ---------- question picking ---------- */
+function pickGroup(){
+ const g=GR[M][Gi],open=g.filter(c=>cs(c.id).l<MAST);
+ if(!open.length)return null;
+ const act=open.filter(c=>cs(c.id).l>0),fresh=open.filter(c=>cs(c.id).l==0);
+ let pool=act.length<4&&fresh.length?[fresh[0]]:act.length?act:fresh;
+ const nr=pool.filter(c=>!last.includes(c.id));if(nr.length)pool=nr;
+ const mn=Math.min(...pool.map(c=>cs(c.id).l));const low=pool.filter(c=>cs(c.id).l<=mn+1);
+ return low[Math.random()*low.length|0];
+}
+function pickMix(){
+ const now=Date.now(),nr=ALL.filter(c=>!last.includes(c.id));
+ const due=nr.filter(c=>{const s=cs(c.id);return(s.b>0||s.l>0)&&s.d<=now}).sort((a,b)=>cs(a.id).b-cs(b.id).b||cs(b.id).w-cs(a.id).w);
+ if(due.length)return due[Math.random()*Math.min(4,due.length)|0];
+ const fresh=nr.filter(c=>cs(c.id).l==0&&cs(c.id).b==0);
+ if(fresh.length&&Math.random()<.5)return fresh[Math.random()*fresh.length|0];
+ const rest=nr.slice().sort((a,b)=>(cs(a.id).b-cs(b.id).b)||(cs(a.id).d-cs(b.id).d));
+ return rest[Math.random()*Math.min(6,rest.length)|0];
+}
+function distract(c,n){
+ const bad=x=>x.q==c.q||x.a==c.a||x.a.includes(c.a)||c.a.includes(x.a);
+ const pool=BY[c.m].filter(x=>!bad(x)).sort((x,y)=>Math.abs(x.i-c.i)-Math.abs(y.i-c.i));
+ const uniq=[];for(const x of pool){if(!uniq.some(u=>u.a==x.a))uniq.push(x);if(uniq.length>=14)break}
+ return shuf(uniq).slice(0,n);
+}
+function next(){
+ if(M=='x'&&sess>=15)return endMix();
+ const c=M=='x'?pickMix():RV?RQ.shift():pickGroup();
+ if(!c)return groupDone();
+ last=[c.id,...last].slice(0,Math.min(3,M=='x'?6:GR[M][Gi].length-1));
+ const s=cs(c.id),lv=M=='x'?s.b:s.l;
+ const type=s.l==0&&s.b==0?'intro':'op';
+ Q={c,type,showFig:S.diag};
+ play();
+}
+
+/* ---------- play ---------- */
+function topBar(){
+ const p=M=='x'?Math.round(100*sess/15):RV?Math.round(100*Math.max(0,GR[M][Gi].length-RQ.length-1)/GR[M][Gi].length):pct(GR[M][Gi]);
+ const ic=d=>`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+ return`<div class="top"><button class="ib" id="bk" aria-label="יציאה">${ic('<path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M9 16l-4-4 4-4"/><path d="M5 12h10"/>')}</button><button class="ib" id="pvb" aria-label="שאלה קודמת" ${HIST.length&&hp!=0?'':'disabled'}>${ic('<path d="M9 6l6 6-6 6"/>')}</button><div class="bar"><i style="width:${p}%"></i></div><button class="ib" id="nvb" aria-label="שאלה הבאה">${ic('<path d="M15 6l-6 6 6 6"/>')}</button><button class="ib" id="dgb" aria-label="הצג או הסתר שרטוט">${ic('<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'+(S.diag?'':'<path d="M3 3l18 18"/>'))}</button><span class="combo">${combo>1?'רצף x'+Math.min(combo,5):''}</span></div>`;
+}
+let HIST=[],hp=-1;
+function bindTop(){document.getElementById('tb').innerHTML=topBar();document.getElementById('bk').onclick=()=>{Q=null;M=='x'?home():(view='mode',mode())};
+ const pb=document.getElementById('pvb'),nb=document.getElementById('nvb');keep(pb);keep(nb);
+ pb.onclick=()=>{if(Q&&Q.state=='close')return;if(hp==-1){if(!HIST.length)return;hp=HIST.length-1}else if(hp>0)hp--;review()};
+ nb.onclick=goNext;const db=document.getElementById('dgb');keep(db);db.onclick=()=>{S.diag=!S.diag;save();if(Q)Q.showFig=S.diag;bindTop();hp>=0?review():Q&&drawFig()}}
+function goNext(){if(Q&&Q.state=='close'&&hp==-1)return;if(hp>=0){hp++;if(hp>=HIST.length){hp=-1;Q.state=='fb'?next():play()}else review()}else next()}
+function review(){const h=HIST[hp],c=h.c;bindTop();
+ document.getElementById('fg').innerHTML=fig(c.dg);
+ document.getElementById('ql').innerHTML=`<div class="tag">שאלה קודמת · ${c.topic}</div><p class="q">${c.q} <span class="ty ${['bad','mid','good'][h.st]}">${esc(h.v)||'לא יודע'}</span>${c.s?' '+c.s:''}</p><div class="hint">Enter או חץ שמאלה כדי לחזור</div>`;
+ document.getElementById('fb').innerHTML=`<div class="vd v${h.st}">${['לא נכון','קרוב','נכון'][h.st]}</div><p class="ans">${c.q} <b>${c.a}</b>${c.s?' '+c.s:''}</p>`;
+ document.getElementById('ki').value=''}
+function keep(el){if(el)el.addEventListener('pointerdown',e=>e.preventDefault())}
+function shell(){
+ if(document.getElementById('pv'))return;HIST=[];hp=-1;
+ $.innerHTML=`<div id="pv"><div id="tb"></div><div id="fg"></div><div id="fb"></div><div id="ql"></div><input id="ki" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" dir="rtl" aria-label="התשובה שלך"></div>`;
+ const ki=document.getElementById('ki');
+ ki.oninput=()=>{if(Q&&Q.state=='fix'){document.getElementById('ty2').textContent=ki.value;document.getElementById('ph2').hidden=!!ki.value}else if(Q&&(Q.state=='ask'||Q.state=='intro')){document.getElementById('ty').textContent=ki.value;document.getElementById('ph').hidden=!!ki.value}};
+ ki.onkeydown=e=>{if(e.key=='Enter'){e.preventDefault();act()}};
+ document.getElementById('pv').addEventListener('click',e=>{if(!e.target.closest('button'))ki.focus()});
+}
+function drawFig(){const fg=document.getElementById('fg'),{c}=Q;fg.innerHTML=!c.dg||!G[c.dg]||(Q.state=='ask'&&!Q.showFig)?'':fig(c.dg);
+ if(Q.state=='edit')return;const b=document.createElement('button');b.className='edb'+(fg.innerHTML?'':' inl');b.setAttribute('aria-label','עריכת משפט');b.innerHTML=SV('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/>',16)+'<span>עריכה</span>';keep(b);b.onclick=openEdit;(fg.innerHTML?fg:document.getElementById('ql')).appendChild(b)}
+function applyEd(){for(const c of ALL){const e=S.ed&&S.ed[c.id];[c.q,c.a,c.s]=e?[e.q,e.a,e.s]:c.o}}
+let EW=[],lo=0,hi=0;
+function openEdit(){const c=Q.c;Q.state='edit';EW=[c.q,c.a,c.s].join(' ').split(/\s+/).filter(Boolean);const nq=c.q.split(/\s+/).filter(Boolean).length;lo=nq;hi=nq+c.a.split(/\s+/).filter(Boolean).length-1;drawEdit()}
+function drawEdit(){const c=Q.c;document.getElementById('fb').innerHTML='';drawFig();
+ document.getElementById('ql').innerHTML=`<div class="tag">סמן את המילים שצריך להשלים</div><div class="chips">${EW.map((w,i)=>`<button class="chip${i>=lo&&i<=hi?' on':''}" data-w="${i}">${esc(w)}</button>`).join('')}</div><div class="erow"><button class="pri" id="esv">שמור</button><button id="ecn">ביטול</button>${S.ed&&S.ed[c.id]?'<button class="lnk" id="ers">איפוס למקור</button>':''}</div>`;
+ document.querySelectorAll('#ql button').forEach(keep);
+ document.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{const i=+b.dataset.w;if(i<lo||i>hi){lo=Math.min(lo,i);hi=Math.max(hi,i)}else if(lo==hi)return;else if(i==lo)lo++;else if(i==hi)hi--;else lo=i;drawEdit()});
+ document.getElementById('esv').onclick=saveEdit;document.getElementById('ecn').onclick=()=>play();
+ const rs=document.getElementById('ers');if(rs)rs.onclick=()=>{delete S.ed[c.id];applyEd();save();play()}}
+function saveEdit(){const c=Q.c;S.ed=S.ed||{};S.ed[c.id]={q:EW.slice(0,lo).join(' '),a:EW.slice(lo,hi+1).join(' '),s:EW.slice(hi+1).join(' ')};if(S.acc)delete S.acc[c.id];applyEd();save();play()}
+function play(){
+ if(!Q)return home();
+ shell();const{c}=Q,ki=document.getElementById('ki');
+ Q.state=Q.type=='intro'?'intro':'ask';
+ hp=-1;bindTop();
+ const tag=Q.type=='intro'?'<div class="tag">כרטיס חדש</div>':'';
+ document.getElementById('fb').innerHTML='';
+ document.getElementById('ql').innerHTML=Q.type=='intro'
+  ?tag+`<p class="q">${c.q} <em>${c.a}</em>${c.s?' '+c.s:''}</p><p class="cp"><span id="ty" class="ty"></span><i class="cr"></i><span id="ph" class="ph">הקלד את המשפט המלא</span></p>`
+  :tag+`<p class="q">${c.q} <span id="ty" class="ty"></span><i class="cr"></i><span id="ph" class="ph">...</span>${c.s?' '+c.s:''}</p>`;
+ drawFig();ki.value='';ki.focus();
+}
+function act(){
+ if(!Q)return;if(hp>=0)return goNext();const ki=document.getElementById('ki');
+ if(Q.state=='intro'){const full=Q.c.q+' '+Q.c.a+(Q.c.s?' '+Q.c.s:''),{r,miss}=score(full,ki.value.trim());if(r<.75){const hl=full.split(/\s+/).map(w=>{const k=toks(w);return k.length&&k.every(x=>miss.has(x))?`<u class="miss">${w}</u>`:w}).join(' ');document.getElementById('fb').innerHTML=ki.value.trim()?`<div class="vd v1">חסרות מילים, נסה שוב</div><p class="ans">${hl}</p>`:'';ki.value='';document.getElementById('ty').textContent='';document.getElementById('ph').hidden=false;return}const s=cs(Q.c.id);s.l=1;if(M=='x'){s.b=0;s.d=Date.now()}save();next()}
+ else if(Q.state=='ask')check(ki.value);
+ else if(Q.state=='close'){rem(Q.c.id,Q.v);grade(true);next()}
+ else if(Q.state=='fb')next();
+ else if(Q.state=='fix')fixCheck();
+ else if(Q.state=='edit')saveEdit();
+}
+/* ---------- open answer grading ---------- */
+const esc=t=>t.replace(/[&<>"']/g,ch=>'&#'+ch.charCodeAt(0)+';');
+const FIN={'ך':'כ','ם':'מ','ן':'נ','ף':'פ','ץ':'צ'};
+const STOP=new Set(['את','של','זה','זו','זאת','הוא','היא','הם','הן','על','עם','או','גם','כל','אם','אז','לו','לה','להם','בין','יש','כי','אותו','אותה','אותם','שלו','שלה','מן','אל','עד','כמו','ע','י','לזה','לזו','בזה','זהים','מעלות','מעלה']);
+const SYN={'חצי':'מחצית','פעמיים':'2','כפול':'פי','תשעים':'90','ישרה':'90','ישרות':'90','שישים':'60','שלושים':'30'};
+const toks=t=>t.replace(/[\u0591-\u05C7]/g,'').replace(/[ךםןףץ]/g,ch=>FIN[ch]).replace(/°/g,' ').replace(/(\d)(?=[\u05D0-\u05EA])/g,'$1 ').replace(/([\u05D0-\u05EA])(?=\d)/g,'$1 ').replace(/[^\u05D0-\u05EA0-9:.a-zα-ω\s]/gi,' ').split(/\s+/).filter(w=>w&&!STOP.has(w)&&(w.length>1||/\d/.test(w))).map(w=>SYN[w]||w);
+const lev=(a,b)=>{const d=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){let p=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]==b[j-1]?0:1));p=t}}return d[b.length]};
+const vars=w=>{const out=new Set([w]);let x=w;for(let k=0;k<2&&x.length>3&&'והבלמשכ'.includes(x[0]);k++){x=x.slice(1);out.add(x)}for(const v of[...out]){const m=v.match(/^(.{3,})(ים|ות|ה|ת|י)$/);if(m)out.add(m[1])}return[...out]};
+const near=(k,u)=>{if(/\d/.test(k))return k==u;const A=vars(k),B=vars(u);return A.some(a=>B.some(b=>{const tol=Math.min(a.length,b.length)<=3?0:Math.min(a.length,b.length)<=5?1:2;return lev(a,b)<=tol}))};
+function score(ans,v){const K=[...new Set(toks(ans.replace(/\([^)]*\)/g,' ')))],U=toks(v);if(!K.length||!U.length)return{r:0,miss:new Set(K)};let got=0,tot=0;const miss=new Set();for(const k of K){const w=/\d/.test(k)?2:1;tot+=w;if(U.some(u=>near(k,u)))got+=w;else miss.add(k)}return{r:got/tot,miss}}
+function hlMiss(t,miss){return t.split(/\s+/).map(w=>{const k=toks(w);return k.length&&k.every(x=>miss.has(x))?`<u class="miss">${w}</u>`:w}).join(' ')}
+function enterFix(){Q.state='fix';const fb=document.getElementById('fb');const n=document.getElementById('n');if(n){const h=n.parentNode;n.remove();if(h.classList.contains('hint'))h.remove()}fb.insertAdjacentHTML('beforeend',`<div id="fx"></div><p class="cp"><span id="ty2" class="ty"></span><i class="cr"></i><span id="ph2" class="ph">הקלד את המשפט המלא כדי להמשיך</span></p>`);document.getElementById('ki').value=''}
+function fixCheck(){const ki=document.getElementById('ki'),full=Q.c.q+' '+Q.c.a+(Q.c.s?' '+Q.c.s:''),v=ki.value.trim(),{r,miss}=score(full,v);if(r>=.75)return next();document.getElementById('fx').innerHTML=v?`<div class="vd v1">חסרות מילים, נסה שוב</div><p class="ans">${hlMiss(full,miss)}</p>`:'';ki.value='';document.getElementById('ty2').textContent='';document.getElementById('ph2').hidden=false}
+function rem(id,v){if(!v)return;S.acc=S.acc||{};const a=S.acc[id]=S.acc[id]||[];if(!a.includes(v)){a.push(v);if(a.length>5)a.shift()}save()}
+function check(v){
+ const{c}=Q,sc=score(c.a,v.trim()),r=sc.r;let miss=sc.miss,nk=new Set(toks(c.a.replace(/\([^)]*\)/g,' '))).size,st=!v.trim()?0:r>=(nk<=3?.99:.6)?2:r>=.35?1:0;Q.v=v.trim();if(st<2&&Q.v&&((S.acc||{})[c.id]||[]).some(x=>score(x,Q.v).r>=.8&&score(Q.v,x).r>=.8)){st=2;miss=new Set()}
+ Q.state=st==1?'close':'fb';document.getElementById('ki').value='';HIST.push({c,v:v.trim(),st});
+ const ty=document.getElementById('ty');ty.textContent=v.trim()||'לא יודע';ty.className='ty '+['bad','mid','good'][st];
+ document.querySelectorAll('#ql .cr,#ph,#ql .hint').forEach(e=>e.remove());
+ const hl=c.a.split(/\s+/).map(w=>{const k=toks(w);return k.length&&k.every(x=>miss.has(x))?`<u class="miss">${w}</u>`:w}).join(' ');
+ const head=['לא נכון','קרוב, תחליט בעצמך','נכון'][st];
+ document.getElementById('fb').innerHTML=`<div class="vd v${st}">${head}</div><p class="ans">${c.q} <b>${hl}</b>${c.s?' '+c.s:''}</p><div class="hint">`+(st==1?`<button class="lnk" id="n">טעיתי</button>`:`<button class="lnk" id="ov">${st==2?'בעצם טעיתי':'בעצם עניתי נכון'}</button>`)+`</div>`;
+ drawFig();
+ if(st==1){const n=document.getElementById('n');keep(n);if(document.querySelector('#fg .fig')){const h=n.parentNode;n.classList.add('ovb');document.getElementById('fg').appendChild(n);h.remove()}n.onclick=()=>{grade(false);enterFix()}}
+ else{grade(st==2);const ov=document.getElementById('ov');keep(ov);const fgx=document.querySelector('#fg .fig');if(fgx){const h=ov.parentNode;ov.classList.add('ovb');document.getElementById('fg').appendChild(ov);h.remove()}ov.onclick=()=>{undo();if(st!=2)rem(c.id,Q.v);grade(st!=2);next()};if(st==0)enterFix()}
+ bindTop();
+}
+function answer(ok,btn){
+ if(Q.done)return;Q.done=true;
+ $.querySelectorAll('.opts button,.two button').forEach(b=>{b.disabled=true;if(Q.type=='mc'&&Q.opts[+b.dataset.o]==Q.c.a)b.classList.add('good')});
+ btn.classList.add(ok?'good':'bad');
+ grade(ok);
+ const{c}=Q,fb=document.getElementById('fb');fb.className='fb';
+ fb.innerHTML=`<h4 style="color:var(--${ok?'ok':'no'})">${ok?'נכון':'לא נכון'}</h4><p>${c.q} <b>${c.a}</b>${c.s?' '+c.s:''}</p>${fig(c.dg)}<button class="pri" id="nx">המשך</button>${ok?'':'<button class="lnk" id="ov">בעצם עניתי נכון</button>'}`;
+ document.getElementById('nx').onclick=next;document.getElementById('nx').focus();
+ const ov=document.getElementById('ov');if(ov)ov.onclick=()=>{undo();grade(true);next()};
+}
+let prev=null;
+function grade(ok){
+ const s=cs(Q.c.id);prev={id:Q.c.id,s:{...s},xp:S.xp,combo};
+ if(ok===null){save();return}
+ const t=today();
+ if(ok){combo++;S.xp+=10*Math.min(Math.max(combo,1),5);if(S.last!=t){const y=new Date(Date.now()-DAY),ys=y.getFullYear()+'-'+(y.getMonth()+1)+'-'+y.getDate();S.streak=S.last==ys?S.streak+1:1;S.last=t}}else{combo=0;s.w++}
+ if(RV&&!ok)RQ.push(Q.c);
+ if(M=='x'||RV){sess++;if(ok)sessOk++;if(ok){s.b=Math.min(s.b+1,6);s.d=Date.now()+IV[s.b]}else{s.b=0;s.d=Date.now()}if(ok&&s.l<MAST)s.l=Math.min(s.l+1,MAST)}
+ else{if(ok)s.l=Math.min(s.l+1,MAST);else s.l=1;if(s.l>=MAST&&s.b==0){s.b=1;s.d=Date.now()+DAY}}
+ save();
+}
+function undo(){if(!prev)return;S.cards[prev.id]=prev.s;S.xp=prev.xp;combo=prev.combo;if(RV)RQ=RQ.filter(x=>x.id!==prev.id);if(M=='x'){sess--}}
+let RV=false,RQ=[];
+function groupDone(){if(RV){$.innerHTML=`<div class="card done"><b>החזרה הסתיימה</b><p>עברת על כל ${GR[M][Gi].length} הכרטיסים של קבוצה ${Gi+1}.</p><button class="pri" id="nx">עוד חזרה</button><button class="ib" id="bk" aria-label="חזרה">${SV('<path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M9 16l-4-4 4-4"/><path d="M5 12h10"/>')}</button></div>`;document.getElementById('bk').onclick=()=>{view='mode';mode()};document.getElementById('nx').onclick=()=>{RQ=shuf([...GR[M][Gi]]);last=[];combo=0;next()};return}
+ const more=Gi+1<GR[M].length;S.xp+=50;save();
+ $.innerHTML=`<div class="card done pop"><b>קבוצה ${Gi+1} הושלמה</b><p>שלטת בכל ${GR[M][Gi].length} הכרטיסים. +50 נקודות.</p><p class="mu">הכרטיסים יחזרו מדי פעם במוד המשולב כדי שלא יישכחו.</p>${more?'<button class="pri" id="nx">לקבוצה הבאה</button>':'<p><b style="font-size:22px">סיימת את כל המוד!</b></p>'}<p><button class="ib" id="bk" aria-label="חזרה">${SV('<path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M9 16l-4-4 4-4"/><path d="M5 12h10"/>')}</button></p></div>`;
+ if(more)document.getElementById('nx').onclick=()=>{Gi++;last=[];combo=0;next()};
+ document.getElementById('bk').onclick=()=>{view='mode';mode()};
+}
+function endMix(){
+ $.innerHTML=`<div class="card done pop"><b>${sessOk}/${sess}</b><p>סבב משולב הסתיים.</p><button class="pri" id="nx">עוד סבב</button><p><button class="ib" id="bk" aria-label="חזרה">${SV('<path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"/><path d="M9 16l-4-4 4-4"/><path d="M5 12h10"/>')}</button></p></div>`;
+ document.getElementById('nx').onclick=()=>{sess=0;sessOk=0;next()};
+ document.getElementById('bk').onclick=home;
+}
+document.addEventListener('keydown',e=>{if(view!='play'||!Q)return;const n=+e.key;if(n>=1&&n<=4){const b=$.querySelector(`[data-o="${n-1}"]`);if(b&&!b.disabled)b.click()}if(e.key=='Enter'){const b=document.getElementById('nx')||document.getElementById('rv')||$.querySelector('[data-k=go]');if(b&&document.activeElement!=b){e.preventDefault();b.click()}}});
+home();
+}
+</script>
+</body>
+</html>
