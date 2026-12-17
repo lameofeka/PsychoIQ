@@ -36,6 +36,22 @@ function canReverse(fact) {
 //   kind 'mc'  -> four options, answer is the correct option's text
 export function buildQuestion(deck, fact, reverse, id) {
   const group = deck.groups[fact.group]
+
+  // Typed sentence completion (בגרות geometry cards): prompt + blank +
+  // optional suffix, graded leniently in DeckPlay via textScore.js.
+  if (fact.kind === 'text') {
+    return {
+      id,
+      fact,
+      reverse: false,
+      kind: 'text',
+      ask: fact.topic ?? group.ask ?? deck.ask,
+      text: fact.q,
+      suffix: fact.s,
+      answer: fact.a,
+      figure: fact.dg,
+    }
+  }
   const facts = deckFacts(deck)
   const sameGroupFirst = (list) => [
     ...shuffle(list.filter((f) => f.group === fact.group)),

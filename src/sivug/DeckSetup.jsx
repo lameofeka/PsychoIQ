@@ -22,9 +22,20 @@ function ProgressMap({ deck, onPracticeWeak }) {
 
       {deck.groups.map((group, gi) => (
         <div key={group.name} className="sivug-map-group">
-          <div className="sivug-map-title">{group.name}</div>
+          <div className="sivug-map-title">
+            {group.name}
+            {group.hint && <span className="sivug-map-hint"> · {group.hint}</span>}
+          </div>
           <div className="sivug-map-cells">
-            {group.facts.map((fact) => (
+            {deck.mapStyle === 'dots'
+              ? group.facts.map((fact) => (
+                  <i
+                    key={fact.id}
+                    className={`sivug-map-dot level-${levels.get(fact.id)}`}
+                    title={`${fact.q} ${fact.a}${fact.s ? ' ' + fact.s : ''}`}
+                  />
+                ))
+              : group.facts.map((fact) => (
               <span
                 key={fact.id}
                 className={`sivug-map-cell level-${levels.get(fact.id)}`}
@@ -67,6 +78,24 @@ export default function DeckSetup({ deck, initialSettings, onStart, onPracticeWe
     initialSettings?.groups?.length ? initialSettings.groups : allGroups,
   )
   const [inOrder, setInOrder] = useState(initialSettings?.inOrder ?? false)
+  const [figures, setFigures] = useState(() => {
+    try {
+      return localStorage.getItem('psychoiq_deck_figures') !== '0'
+    } catch {
+      return true
+    }
+  })
+
+  function toggleFigures() {
+    setFigures((v) => {
+      try {
+        localStorage.setItem('psychoiq_deck_figures', v ? '0' : '1')
+      } catch {
+        // ignore
+      }
+      return !v
+    })
+  }
 
   const allSelected = groups.length === deck.groups.length
 
@@ -76,7 +105,7 @@ export default function DeckSetup({ deck, initialSettings, onStart, onPracticeWe
 
   function start() {
     if (groups.length === 0) return
-    onStart({ direction: deck.reverse ? direction : DIRECTIONS.FORWARD, groups, inOrder })
+    onStart({ direction: deck.reverse ? direction : DIRECTIONS.FORWARD, groups, inOrder, figures })
   }
 
   const count = deckFacts(deck).filter((f) => groups.includes(f.group)).length
@@ -120,6 +149,7 @@ export default function DeckSetup({ deck, initialSettings, onStart, onPracticeWe
                     type="button"
                     className={`number-chip sivug-group-chip ${groups.includes(i) ? 'selected' : ''}`}
                     onClick={() => toggleGroup(i)}
+                    title={g.hint}
                   >
                     {g.name}
                     <span className="sivug-chip-count">{g.facts.length}</span>
@@ -129,6 +159,21 @@ export default function DeckSetup({ deck, initialSettings, onStart, onPracticeWe
             </div>
           </div>
         </div>
+
+        {deck.figures && (
+          <div className="in-order-row">
+            <span className="in-order-label">שרטוטים</span>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={figures}
+              className={`toggle-switch ${figures ? 'checked' : ''}`}
+              onClick={toggleFigures}
+            >
+              <span className="toggle-knob" />
+            </button>
+          </div>
+        )}
 
         <div className="in-order-row">
           <span className="in-order-label">לפי הסדר</span>

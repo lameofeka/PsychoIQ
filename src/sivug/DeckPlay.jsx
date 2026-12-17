@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { buildQuestion, getRoundQuestions } from './logic'
-import { recordFactResult, markFactLearned } from './stats'
+import { recordFactResult, markFactLearned, overrideLastResult } from './stats'
+import { isTextCorrect, markMissing } from './textScore'
 import { vibrateSuccess } from '../utils/haptics'
 import { useKeypadPress } from '../utils/useKeypadPress'
 import { useHtmlClassLock } from '../utils/useHtmlClassLock'
@@ -20,6 +21,8 @@ export default function DeckPlay({ deck, settings, onFinish, onExitQuiz }) {
   const [input, setInput] = useState('')
   const [feedback, setFeedback] = useState(null) // 'correct' | 'wrong' | null
   const [picked, setPicked] = useState(null)
+  // Typed (text) answers: which expected words were missed, for underlining.
+  const [missing, setMissing] = useState(null)
   const [correctCount, setCorrectCount] = useState(0)
   const [wrongCount, setWrongCount] = useState(0)
   const [resolvedIds, setResolvedIds] = useState(() => new Set())
@@ -39,7 +42,7 @@ export default function DeckPlay({ deck, settings, onFinish, onExitQuiz }) {
   useEffect(() => () => clearTimeout(timerRef.current), [])
 
   useEffect(() => {
-    if (current?.kind === 'num') inputRef.current?.focus()
+    if (current?.kind === 'num' || (current?.kind === 'text' && !feedback)) inputRef.current?.focus()
   }, [current, feedback])
 
   // Keyboard: 1-4 picks an option, Enter continues after a wrong answer.
@@ -68,6 +71,10 @@ export default function DeckPlay({ deck, settings, onFinish, onExitQuiz }) {
     if (question.kind === 'num') {
       const empty = String(value).trim() === ''
       isCorrect = !empty && Number(value) === question.answer
+    } else if (question.kind === 'text') {
+      const result = isTextCorrect(question.answer, String(value))
+      isCorrect = result.ok
+      setMissing(result.missing)
     } else {
       isCorrect = value === question.answer
       setPicked(value)
@@ -106,10 +113,28 @@ export default function DeckPlay({ deck, settings, onFinish, onExitQuiz }) {
     }
 
     if (!requeue) setResolvedIds((prev) => new Set(prev).add(question.id))
-    pendingRef.current = { question, requeue }
+    pendingRef.current = { question, requeue, firstAttempt }
     // Right answers move on by themselves; a wrong one stays on screen
     // until "המשך" so there's time to read the correct formula.
-    if (isCorrect) timerRef.current = setTimeout(advance, CORRECT_DELAY_MS)
+    if (isCorrect) timerRef.current = setTimeout(advance, question.kind === 'text' ? 1300 : CORRECT_DELAY_MS)
+  }
+
+  // "בעצם עניתי נכון": the lenient grader can still miss a correct answer
+  // phrased differently - this turns the last miss into a correct answer.
+  function overrideCorrect() {
+    const pending = pendingRef.current
+    if (!pending || feedback !== 'wrong') return
+    const { question, firstAttempt } = pending
+    if (!settings.inOrder) overrideLastResult(question.fact.id, true)
+    if (firstAttempt) {
+      firstAttemptsRef.current.set(question.id, { ...firstAttemptsRef.current.get(question.id), isCorrect: true })
+      setWrongCount((c) => c - 1)
+      setCorrectCount((c) => c + 1)
+    }
+    retryPassesRef.current.delete(question.id)
+    pending.requeue = false
+    setResolvedIds((prev) => new Set(prev).add(question.id))
+    advance()
   }
 
   function advance() {
@@ -127,6 +152,7 @@ export default function DeckPlay({ deck, settings, onFinish, onExitQuiz }) {
     setInput('')
     setFeedback(null)
     setPicked(null)
+    setMissing(null)
     if (rest.length === 0) {
       const answers = questions.map((q) => firstAttemptsRef.current.get(q.id)).filter(Boolean)
       onFinish({ answers, elapsedMs: Date.now() - startTimeRef.current })
@@ -173,6 +199,15 @@ export default function DeckPlay({ deck, settings, onFinish, onExitQuiz }) {
   }
 
   if (!current) return null
+  let figuresOn = settings.figures
+  if (figuresOn === undefined) {
+    try {
+      figuresOn = localStorage.getItem('psychoiq_deck_figures') !== '0'
+    } catch {
+      figuresOn = true
+    }
+  }
+  const figure = current.kind === 'text' && figuresOn ? deck.figureSvg?.(current.figure) : null
 
   return (
     <div className="gameplay sivug-gameplay">
@@ -199,6 +234,25 @@ export default function DeckPlay({ deck, settings, onFinish, onExitQuiz }) {
 
       <div className={`question-card sivug-card ${feedback ?? ''}`}>
         {current.ask && <div className="sivug-ask">{current.ask}</div>}
+        {current.kind === 'text' && figure && <div className="geo-fig" dangerouslySetInnerHTML={{ __html: figure }} />}
+        {current.kind === 'text' ? (
+          <p className="geo-q">
+            {current.text}{' '}
+            {feedback ? (
+              <b className={`geo-answer ${feedback}`}>
+                {markMissing(current.answer, missing ?? new Set()).map(({ w, miss }, i) => (
+                  <span key={i}>
+                    {i > 0 && ' '}
+                    {miss && feedback === 'wrong' ? <u className="geo-miss">{w}</u> : w}
+                  </span>
+                ))}
+              </b>
+            ) : (
+              <span className="geo-blank">{' '}</span>
+            )}
+            {current.suffix ? ` ${current.suffix}` : ''}
+          </p>
+        ) : (
         <div className={`sivug-q ${current.text.length > 26 ? 'long' : ''}`} dir={current.kind === 'num' ? 'ltr' : undefined}>
           <Fmt text={current.text} />
           {current.kind === 'num' && (
@@ -208,6 +262,35 @@ export default function DeckPlay({ deck, settings, onFinish, onExitQuiz }) {
             </span>
           )}
         </div>
+        )}
+
+        {current.kind === 'text' && (
+          <form
+            className="geo-form"
+            onSubmit={(e) => {
+              e.preventDefault()
+              submit(input)
+            }}
+          >
+            <input
+              ref={inputRef}
+              type="text"
+              dir="rtl"
+              value={input}
+              disabled={!!feedback}
+              onChange={(e) => setInput(e.target.value)}
+              placeholder="השלם את המשפט"
+              aria-label="השלם את המשפט"
+              autoComplete="off"
+              autoCorrect="off"
+              spellCheck={false}
+              enterKeyHint="send"
+            />
+            <button type="submit" className="primary-btn" disabled={!!feedback}>
+              בדיקה
+            </button>
+          </form>
+        )}
 
         {current.kind === 'mc' && (
           <div className="sivug-options">
@@ -256,6 +339,7 @@ export default function DeckPlay({ deck, settings, onFinish, onExitQuiz }) {
         {feedback === 'wrong' && (
           <div className="sivug-wrong">
             <div className="feedback-msg wrong">לא נכון</div>
+            {current.kind !== 'text' && (
             <div className="sivug-solution" dir={current.kind === 'num' ? 'ltr' : undefined}>
               {current.ask && <span className="sivug-solution-ask">{current.ask}</span>}
               <Fmt text={current.text} />
@@ -264,9 +348,15 @@ export default function DeckPlay({ deck, settings, onFinish, onExitQuiz }) {
                 <Fmt text={String(current.answer)} />
               </b>
             </div>
+            )}
             <button className="primary-btn" onClick={advance} autoFocus>
               המשך
             </button>
+            {current.kind === 'text' && (
+              <button className="link-btn geo-override" onClick={overrideCorrect}>
+                בעצם עניתי נכון
+              </button>
+            )}
           </div>
         )}
 

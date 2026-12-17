@@ -30,6 +30,7 @@ export default function DeckGame({ deck, onPhaseChange, onExit }) {
   function practiceWeak(factIds) {
     startRound({
       direction: settings?.direction ?? DIRECTIONS.FORWARD,
+      figures: settings?.figures,
       inOrder: false,
       factIds,
     })

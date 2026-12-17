@@ -271,3 +271,27 @@
     font-size: 11px;
   }
 }
+
+/* Dot-style progress map (long sentence cards) */
+.sivug-map-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  background: var(--muted-bg);
+}
+
+.sivug-map-dot.level-green {
+  background: var(--success);
+}
+
+.sivug-map-dot.level-yellow {
+  background: var(--warning);
+}
+
+.sivug-map-dot.level-red {
+  background: var(--danger);
+}
+
+.sivug-map-hint {
+  font-weight: 400;
+}

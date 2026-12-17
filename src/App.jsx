@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import PsychoApp from './PsychoApp'
 import Home from './Home'
-import BagrutScreen from './bagrut/BagrutScreen'
+import BagrutApp from './bagrut/BagrutApp'
 import SivugApp from './sivug/SivugApp'
 import './App.css'
 import './home.css'
@@ -49,7 +49,7 @@ function App() {
   }
 
   if (section === 'psycho') return <PsychoApp onHome={goHome} />
-  if (section === 'bagrut') return <BagrutScreen onHome={goHome} />
+  if (section === 'bagrut') return <BagrutApp onHome={goHome} />
   if (section === 'sivug') return <SivugApp onHome={goHome} />
   return <Home onOpen={open} />
 }

@@ -49,7 +49,15 @@ export default function DeckResults({ deck, settings, answers, elapsedMs, onPlay
       {mistakes.length > 0 && (
         <div className="sivug-mistakes">
           <div className="sivug-mistakes-title">כדאי לחזור על</div>
-          {mistakes.map(({ question }) => (
+          {mistakes.map(({ question }) =>
+            question.kind === 'text' ? (
+              <div key={question.id} className="sivug-mistake geo-mistake">
+                <span>
+                  {question.text} <b>{question.answer}</b>
+                  {question.suffix ? ` ${question.suffix}` : ''}
+                </span>
+              </div>
+            ) : (
             <div key={question.id} className="sivug-mistake" dir={question.kind === 'num' ? 'ltr' : undefined}>
               {question.ask && <span className="sivug-solution-ask">{question.ask}</span>}
               <Fmt text={question.text} />
@@ -58,7 +66,8 @@ export default function DeckResults({ deck, settings, answers, elapsedMs, onPlay
                 <Fmt text={String(question.answer)} />
               </b>
             </div>
-          ))}
+            ),
+          )}
         </div>
       )}
 

@@ -11,6 +11,7 @@ import RootsGame from './games/roots/RootsGame'
 import { recordVisitAndGetStreak } from './streak'
 import { getMasteryBreakdown } from './overallProgress'
 import FlameIcon from './icons/FlameIcon'
+import HomeButton from './HomeButton'
 import './App.css'
 
 function ProgressIcon() {
@@ -206,13 +207,7 @@ function PsychoApp({ onHome }) {
     <div className="app-shell">
       {showChrome && (
         <>
-          {onHome && (
-            <div className="section-topbar">
-              <button type="button" className="icon-back-btn" onClick={onHome} aria-label="חזרה לדף הבית">
-                →
-              </button>
-            </div>
-          )}
+          {onHome && <HomeButton onHome={onHome} />}
           <header className="app-header">
             {streak > 0 && (
               <div className="streak-badge" title={`רצף של ${streak} ${streak === 1 ? 'יום' : 'ימים'}`}>

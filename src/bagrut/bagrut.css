@@ -1,0 +1,152 @@
+/* --- בגרות: geometry cards on the shared quiz engine --- */
+
+/* Diagram on graph paper (styles carried over from the original game,
+   with the app's accent color for highlights). */
+.geo-fig {
+  display: flex;
+  justify-content: center;
+  margin: 0 0 14px;
+  padding: 8px 6px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background-color: #fff;
+  background-image: linear-gradient(#edf0f5 1px, transparent 1px), linear-gradient(90deg, #edf0f5 1px, transparent 1px);
+  background-size: 14px 14px;
+  background-position: -1px -1px;
+}
+
+.geo-fig svg {
+  width: 100%;
+  max-width: 340px;
+  max-height: 30vh;
+  height: auto;
+  display: block;
+}
+
+.geo-fig line,
+.geo-fig polygon,
+.geo-fig circle,
+.geo-fig path {
+  fill: none;
+  stroke: #1c1c1c;
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.geo-fig .hl {
+  stroke: var(--accent);
+  stroke-width: 2.2;
+}
+
+.geo-fig .dsh {
+  stroke: #a3a3a3;
+  stroke-dasharray: 3 4;
+  stroke-width: 1.1;
+}
+
+.geo-fig .dsh.hl {
+  stroke: var(--accent);
+  opacity: 0.75;
+  stroke-width: 1.5;
+}
+
+.geo-fig .mk {
+  stroke-width: 1;
+  stroke: #555;
+  fill: none;
+}
+
+.geo-fig .hlm {
+  stroke: var(--accent);
+  stroke-width: 1.2;
+  fill: var(--accent);
+  fill-opacity: 0.13;
+}
+
+.geo-fig .dot {
+  fill: #1c1c1c;
+  stroke: none;
+}
+
+.geo-fig text {
+  font: italic 400 13.5px 'Times New Roman', Georgia, serif;
+  fill: #3a3a3a;
+  text-anchor: middle;
+  dominant-baseline: middle;
+  direction: ltr;
+}
+
+.geo-fig text.a {
+  fill: var(--accent);
+  font-weight: 500;
+}
+
+/* The sentence with a blank for the missing part */
+.geo-q {
+  font-size: 21px;
+  font-weight: 500;
+  line-height: 1.6;
+  color: var(--text-h);
+  text-align: center;
+  margin: 0 0 18px;
+}
+
+.geo-blank {
+  display: inline-block;
+  min-width: 5em;
+  border-bottom: 3px solid var(--border);
+  border-radius: 2px;
+  vertical-align: baseline;
+}
+
+.geo-answer {
+  font-weight: 700;
+}
+
+.geo-answer.correct {
+  color: var(--success);
+}
+
+.geo-answer.wrong {
+  color: var(--accent-dark);
+}
+
+.geo-miss {
+  text-decoration-color: var(--danger);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+.geo-form {
+  display: flex;
+  gap: 10px;
+}
+
+.geo-form input {
+  flex: 1;
+  min-width: 0;
+  font-size: 17px;
+  text-align: right;
+}
+
+.geo-form .primary-btn {
+  width: auto;
+  padding: 12px 20px;
+}
+
+.geo-override {
+  align-self: center;
+  text-decoration: underline;
+  font-size: 14px;
+}
+
+@media (max-width: 600px) {
+  .geo-q {
+    font-size: 18px;
+  }
+
+  .geo-fig svg {
+    max-height: 24vh;
+  }
+}

@@ -60,3 +60,12 @@ export function masteryPercent(facts) {
   const green = facts.filter((f) => levels.get(f.id) === 'green').length
   return Math.round((green / facts.length) * 100)
 }
+
+// "בעצם עניתי נכון": flips the most recent recorded result for a fact.
+export function overrideLastResult(factId, isCorrect) {
+  const stats = loadStats()
+  const history = stats[factId]
+  if (!history || history.length === 0) return
+  history[history.length - 1] = isCorrect
+  saveStats(stats)
+}
