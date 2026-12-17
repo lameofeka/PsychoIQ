@@ -1,0 +1,1364 @@
+/* ==========================================================================
+   Deck quizzes (סיווג + בגרות) - setup, play and results.
+   Built on the app's tokens (index.css): purple accent, Rubik, soft cards.
+   ========================================================================== */
+
+.sivug-game {
+  max-width: 560px;
+}
+
+/* ------------------------------------------------------------------ setup */
+
+.dk-setup {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+}
+
+.dk-card {
+  background: var(--card-bg);
+  border-radius: 20px;
+  padding: 20px;
+  box-shadow: 0 1px 2px rgba(28, 26, 36, 0.04), 0 8px 24px rgba(28, 26, 36, 0.05);
+}
+
+.dk-hero {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  background:
+    radial-gradient(120% 140% at 100% 0%, rgba(136, 105, 220, 0.14), transparent 55%),
+    var(--card-bg);
+}
+
+.dk-hero-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.dk-eyebrow {
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.dk-title {
+  font-size: 24px;
+  line-height: 1.2;
+  margin-top: 2px;
+}
+
+/* Circular mastery ring */
+.dk-ring {
+  --p: 0;
+  position: relative;
+  flex: none;
+  width: 66px;
+  height: 66px;
+  border-radius: 50%;
+  background: conic-gradient(var(--accent) calc(var(--p) * 1%), color-mix(in srgb, var(--border) 70%, transparent) 0);
+  display: grid;
+  place-items: center;
+}
+
+.dk-ring::before {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  border-radius: 50%;
+  background: var(--card-bg);
+}
+
+.dk-ring span {
+  position: relative;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-h);
+}
+
+/* Stacked level bar: mastered / in progress / to practice / new */
+.dk-levelbar {
+  display: flex;
+  height: 8px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--border) 60%, transparent);
+}
+
+.dk-levelbar i {
+  display: block;
+  height: 100%;
+  transition: width 0.4s ease;
+}
+
+.dk-levelbar .lv-green,
+.dk-dot.lv-green {
+  background: var(--success);
+}
+
+.dk-levelbar .lv-yellow,
+.dk-dot.lv-yellow {
+  background: var(--warning);
+}
+
+.dk-levelbar .lv-red,
+.dk-dot.lv-red {
+  background: var(--danger);
+}
+
+.dk-dot.lv-unseen {
+  background: color-mix(in srgb, var(--border) 90%, var(--muted));
+}
+
+.dk-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.dk-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.dk-legend b {
+  color: var(--text-h);
+  font-weight: 600;
+}
+
+.dk-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.dk-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.dk-section-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-h);
+}
+
+.dk-link {
+  background: none;
+  border: none;
+  padding: 4px 2px;
+  color: var(--accent);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.dk-link:hover {
+  color: var(--accent-dark);
+}
+
+/* Group tiles */
+.dk-groups {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.dk-group {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: 11px 12px 10px;
+  text-align: start;
+  background: var(--card-bg);
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
+  color: var(--text-h);
+  transition-property: border-color, background, transform, box-shadow;
+  transition-duration: 0.15s;
+}
+
+.dk-group:active {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) {
+  .dk-group:hover {
+    border-color: color-mix(in srgb, var(--accent) 50%, var(--border));
+  }
+}
+
+.dk-group.on {
+  border-color: var(--accent);
+  background: var(--accent-bg);
+  box-shadow: 0 0 0 3px rgba(136, 105, 220, 0.08);
+}
+
+.dk-group-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.dk-check {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 6px;
+  border: 1.5px solid var(--border);
+  color: #fff;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.dk-check svg {
+  width: 12px;
+  height: 12px;
+  opacity: 0;
+}
+
+.dk-group.on .dk-check {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.dk-group.on .dk-check svg {
+  opacity: 1;
+}
+
+.dk-group-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.dk-group-count {
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.dk-group-hint {
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dk-group-bar {
+  margin-top: auto;
+  height: 4px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--border) 70%, transparent);
+  overflow: hidden;
+}
+
+.dk-group-bar i {
+  display: block;
+  height: 100%;
+  background: var(--success);
+  border-radius: 999px;
+}
+
+/* Segmented control (direction) */
+.dk-field {
+  margin-top: 16px;
+}
+
+.dk-field-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+
+.dk-segmented {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--border) 55%, var(--bg));
+}
+
+.dk-segmented button {
+  border: none;
+  background: none;
+  border-radius: 10px;
+  padding: 9px 6px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  transition-property: background, color, box-shadow;
+  transition-duration: 0.15s;
+}
+
+.dk-segmented button.on {
+  background: var(--card-bg);
+  color: var(--accent-dark);
+  box-shadow: 0 2px 8px rgba(28, 26, 36, 0.1);
+}
+
+.dk-seg-hint {
+  margin-top: 6px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+/* Switch rows */
+.dk-switches {
+  display: flex;
+  flex-direction: column;
+  margin-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.dk-switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 2px;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+}
+
+.dk-switch-row span:first-child {
+  display: flex;
+  flex-direction: column;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-h);
+}
+
+.dk-switch-row small {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+/* Primary actions */
+.dk-start {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  margin-top: 16px;
+  padding: 16px 20px;
+  border: none;
+  border-radius: 16px;
+  background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+  color: #fff;
+  font-size: 18px;
+  font-weight: 700;
+  box-shadow: 0 8px 20px rgba(107, 78, 186, 0.28);
+  transition-property: transform, box-shadow, opacity;
+  transition-duration: 0.15s;
+}
+
+.dk-start:active {
+  transform: scale(0.98);
+}
+
+.dk-start:disabled {
+  opacity: 0.45;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.dk-start-count {
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.22);
+  font-size: 14px;
+}
+
+.dk-secondary {
+  width: 100%;
+  margin-top: 10px;
+  padding: 13px 16px;
+  border: 1.5px solid color-mix(in srgb, var(--danger) 35%, var(--border));
+  border-radius: 14px;
+  background: var(--danger-bg);
+  color: var(--danger);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.dk-secondary:active {
+  transform: scale(0.98);
+}
+
+/* Progress map */
+.dk-map-group + .dk-map-group {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--border);
+}
+
+.dk-map-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.dk-map-name {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text-h);
+}
+
+.dk-map-hint {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.dk-map-pct {
+  font-size: 12px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.dk-map-cells {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.dk-cell {
+  padding: 4px 8px;
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 1.4;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background: var(--muted-bg);
+  color: var(--text-h);
+}
+
+.dk-cell.lv-green {
+  background: var(--success-bg);
+  color: var(--success);
+}
+
+.dk-cell.lv-yellow {
+  background: var(--warning-bg);
+  color: #a87510;
+}
+
+.dk-cell.lv-red {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+.dk-sq {
+  width: 15px;
+  height: 15px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--border) 80%, transparent);
+}
+
+.dk-sq.lv-green {
+  background: var(--success);
+}
+
+.dk-sq.lv-yellow {
+  background: var(--warning);
+}
+
+.dk-sq.lv-red {
+  background: var(--danger);
+}
+
+/* ------------------------------------------------------------------- play */
+
+.dk-play {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+  min-height: min(720px, 100svh);
+  padding: 18px 20px 20px;
+  background: var(--card-bg);
+  border-radius: 20px;
+  box-shadow: 0 1px 2px rgba(28, 26, 36, 0.04), 0 8px 24px rgba(28, 26, 36, 0.05);
+}
+
+.dk-play-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.dk-icon-btn {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: none;
+  border-radius: 12px;
+  background: var(--muted-bg);
+  color: var(--text);
+}
+
+.dk-icon-btn svg {
+  width: 18px;
+  height: 18px;
+}
+
+.dk-icon-btn:hover {
+  background: var(--accent-bg);
+  color: var(--accent-dark);
+}
+
+.dk-progress {
+  flex: 1;
+  height: 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--border) 65%, transparent);
+  overflow: hidden;
+}
+
+.dk-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent), #a98cf0);
+  transition: width 0.35s ease;
+}
+
+.dk-score {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 14px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.dk-score-ok {
+  color: var(--success);
+}
+
+.dk-score-bad {
+  color: var(--danger);
+}
+
+.dk-score-sep {
+  color: var(--border);
+}
+
+.dk-stage {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 0;
+}
+
+.dk-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.dk-chip {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--accent-bg);
+  color: var(--accent-dark);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.dk-chip--retry {
+  background: var(--warning-bg);
+  color: #a87510;
+}
+
+.dk-counter {
+  margin-inline-start: auto;
+  font-size: 12.5px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Formula prompt (סיווג) */
+.dk-prompt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0 6px;
+  padding: 28px 12px;
+  border-radius: 18px;
+  background: linear-gradient(180deg, var(--bg), transparent);
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--text-h);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.dk-prompt--long {
+  font-size: 23px;
+}
+
+.dk-num-blank {
+  display: inline-block;
+  min-width: 2.4em;
+  padding: 0 6px 2px;
+  border-bottom: 4px solid var(--border);
+  border-radius: 3px;
+  color: var(--accent-dark);
+}
+
+.dk-fill--correct {
+  color: var(--success);
+  border-color: var(--success);
+}
+
+/* After a miss, the blank shows the right answer - in the accent color,
+   not red, with only the missed words underlined in red. */
+.dk-fill--wrong {
+  color: var(--accent-dark);
+  border-color: var(--danger);
+}
+
+/* Multiple-choice options */
+.dk-options {
+  display: grid;
+  gap: 10px;
+}
+
+.dk-option {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 56px;
+  padding: 10px 14px;
+  text-align: start;
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--text-h);
+  background: var(--card-bg);
+  border: 1.5px solid var(--border);
+  border-radius: 16px;
+  box-shadow: 0 2px 0 color-mix(in srgb, var(--border) 80%, transparent);
+  transition-property: border-color, background, transform, box-shadow;
+  transition-duration: 0.12s;
+}
+
+.dk-option .fmt {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+
+@media (hover: hover) {
+  .dk-option:hover:not(:disabled) {
+    border-color: var(--accent);
+    background: var(--accent-bg);
+  }
+}
+
+.dk-option:active:not(:disabled) {
+  transform: translateY(1px) scale(0.99);
+  box-shadow: none;
+}
+
+.dk-option:disabled {
+  cursor: default;
+}
+
+.dk-play.is-correct .dk-option:not(.good),
+.dk-play.is-wrong .dk-option:not(.good):not(.bad) {
+  opacity: 0.55;
+}
+
+.dk-option-key {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  background: var(--muted-bg);
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.dk-option.good {
+  border-color: var(--success);
+  background: var(--success-bg);
+  box-shadow: 0 2px 0 color-mix(in srgb, var(--success) 35%, transparent);
+}
+
+.dk-option.good .dk-option-key {
+  background: var(--success);
+  color: #fff;
+}
+
+.dk-option.bad {
+  border-color: var(--danger);
+  background: var(--danger-bg);
+  box-shadow: 0 2px 0 color-mix(in srgb, var(--danger) 35%, transparent);
+}
+
+.dk-option.bad .dk-option-key {
+  background: var(--danger);
+  color: #fff;
+}
+
+.dk-option-mark {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+
+.dk-option.good .dk-option-mark {
+  color: var(--success);
+}
+
+.dk-option.bad .dk-option-mark {
+  color: var(--danger);
+}
+
+/* Verdict strip + solution */
+.dk-verdict {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  font-weight: 700;
+  font-size: 16px;
+  animation: dk-pop 0.22s ease-out;
+}
+
+.dk-verdict--correct {
+  background: var(--success-bg);
+  color: var(--success);
+}
+
+.dk-verdict--wrong {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+.dk-verdict-icon {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.dk-verdict-icon svg {
+  width: 15px;
+  height: 15px;
+  color: #fff;
+}
+
+.dk-verdict-text {
+  flex: 1;
+}
+
+.dk-verdict .dk-link {
+  color: var(--text);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.dk-solution {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 4px 10px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--bg);
+  font-size: 18px;
+  color: var(--text-h);
+}
+
+.dk-solution b {
+  color: var(--success);
+}
+
+.dk-solution-arrow {
+  color: var(--muted);
+}
+
+.dk-bottom {
+  margin-top: auto;
+}
+
+.dk-primary {
+  width: 100%;
+  padding: 15px 20px;
+  border: none;
+  border-radius: 16px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.dk-primary:hover {
+  background: var(--accent-dark);
+}
+
+.dk-primary:active {
+  transform: scale(0.98);
+}
+
+/* Keypad (typed numbers) */
+.dk-hidden-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.dk-keypad {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: auto;
+  direction: ltr;
+}
+
+.dk-key {
+  height: 58px;
+  border: none;
+  border-radius: 14px;
+  background: var(--bg);
+  color: var(--text-h);
+  font-size: 24px;
+  font-weight: 600;
+  box-shadow: 0 2px 0 color-mix(in srgb, var(--border) 90%, transparent);
+  transition: background 0.05s, transform 0.05s;
+}
+
+.dk-key.pressed,
+.dk-key:active {
+  background: var(--accent-bg);
+  transform: translateY(1px);
+  box-shadow: none;
+}
+
+.dk-key--soft {
+  font-size: 15px;
+  color: var(--text);
+  background: transparent;
+  box-shadow: none;
+}
+
+.dk-key--soft svg {
+  width: 24px;
+  height: 24px;
+}
+
+.dk-key:disabled {
+  opacity: 0.4;
+}
+
+/* Typed sentence cards (בגרות) */
+.dk-figure {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 8px;
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  background-color: #fff;
+  background-image: linear-gradient(#eef0f6 1px, transparent 1px), linear-gradient(90deg, #eef0f6 1px, transparent 1px);
+  background-size: 14px 14px;
+  background-position: -1px -1px;
+}
+
+.dk-figure svg {
+  width: 100%;
+  height: 100%;
+  max-width: 380px;
+  max-height: 300px;
+  display: block;
+}
+
+.dk-sentence {
+  flex: none;
+  margin: 0;
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1.6;
+  color: var(--text-h);
+  text-align: center;
+}
+
+.dk-sentence--big {
+  margin-block: auto;
+  font-size: 23px;
+}
+
+.dk-blank {
+  display: inline-block;
+  min-width: 5.5em;
+  padding: 0 4px;
+  border-bottom: 3px solid color-mix(in srgb, var(--accent) 45%, var(--border));
+  border-radius: 2px;
+}
+
+.dk-typed {
+  color: var(--accent-dark);
+  font-weight: 600;
+}
+
+.dk-fill {
+  font-weight: 700;
+}
+
+.dk-miss {
+  text-decoration-color: var(--danger);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+.dk-answer {
+  flex: none;
+  display: flex;
+  gap: 8px;
+  padding: 6px;
+  border-radius: 18px;
+  background: var(--bg);
+  border: 1.5px solid var(--border);
+  transition: border-color 0.15s;
+}
+
+.dk-answer:focus-within {
+  border-color: var(--accent);
+}
+
+.dk-answer input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  padding: 10px 10px;
+  font-size: 17px;
+  color: var(--text-h);
+}
+
+.dk-answer-btn {
+  flex: none;
+  padding: 0 20px;
+  border: none;
+  border-radius: 13px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.dk-answer-btn.is-next {
+  background: var(--text-h);
+}
+
+.dk-answer-btn:active {
+  transform: scale(0.97);
+}
+
+@keyframes dk-pop {
+  from {
+    transform: scale(0.97);
+    opacity: 0.4;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+/* Keyboard lock: while a typed round runs, the page is pinned to exactly
+   the visible area above the on-screen keyboard (see useKeyboardLock). */
+html.dk-kb-lock,
+body.dk-kb-lock {
+  height: var(--dk-vh, 100dvh);
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+body.dk-kb-lock {
+  position: fixed;
+  inset: 0 0 auto 0;
+  width: 100%;
+}
+
+html.dk-kb-lock .app-shell {
+  height: var(--dk-vh, 100dvh);
+  min-height: 0;
+  overflow: hidden;
+}
+
+html.dk-kb-lock .game-shell {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.dk-play--text {
+  flex: 1;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+/* ---------------------------------------------------------------- results */
+
+.dk-results {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 16px;
+  text-align: center;
+}
+
+.dk-results-ring {
+  --p: 0;
+  align-self: center;
+  position: relative;
+  width: 148px;
+  height: 148px;
+  border-radius: 50%;
+  background: conic-gradient(var(--ring-color, var(--accent)) calc(var(--p) * 1%), color-mix(in srgb, var(--border) 70%, transparent) 0);
+  display: grid;
+  place-items: center;
+  margin-top: 6px;
+}
+
+.dk-results-ring::before {
+  content: '';
+  position: absolute;
+  inset: 11px;
+  border-radius: 50%;
+  background: var(--card-bg);
+}
+
+.dk-results-ring div {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.dk-results-ring strong {
+  font-size: 36px;
+  line-height: 1;
+  color: var(--text-h);
+}
+
+.dk-results-ring small {
+  margin-top: 4px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.dk-results h2 {
+  font-size: 22px;
+}
+
+.dk-results-sub {
+  font-size: 14px;
+  color: var(--muted);
+  margin-top: -8px;
+}
+
+.dk-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.dk-stat {
+  padding: 12px 6px;
+  border-radius: 14px;
+  background: var(--bg);
+}
+
+.dk-stat b {
+  display: block;
+  font-size: 22px;
+  color: var(--text-h);
+  font-variant-numeric: tabular-nums;
+}
+
+.dk-stat span {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.dk-stat.ok b {
+  color: var(--success);
+}
+
+.dk-stat.bad b {
+  color: var(--danger);
+}
+
+.dk-mistakes {
+  text-align: start;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dk-mistakes-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-h);
+}
+
+.dk-mistake {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--bg);
+  border-inline-start: 3px solid var(--danger);
+  font-size: 15.5px;
+  line-height: 1.55;
+  color: var(--text-h);
+}
+
+.dk-mistake b {
+  color: var(--success);
+}
+
+.dk-mistake-ask {
+  flex-basis: 100%;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.dk-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.dk-ghost {
+  background: none;
+  border: none;
+  padding: 8px;
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.dk-ghost:hover {
+  color: var(--accent);
+}
+
+/* ----------------------------------------------------------------- mobile */
+
+@media (max-width: 600px) {
+  .dk-card {
+    padding: 16px;
+    border-radius: 18px;
+  }
+
+  .dk-title {
+    font-size: 21px;
+  }
+
+  .dk-play {
+    border-radius: 0;
+    box-shadow: none;
+    min-height: 100svh;
+    padding: calc(12px + env(safe-area-inset-top)) 16px calc(14px + env(safe-area-inset-bottom));
+  }
+
+  /* With the keyboard open, the bottom safe-area is covered anyway. */
+  .dk-play--text {
+    min-height: 0;
+    padding-bottom: 10px;
+    gap: 10px;
+  }
+
+  .dk-play--text .dk-stage {
+    gap: 10px;
+  }
+
+  .dk-prompt {
+    font-size: 30px;
+    padding: 22px 8px;
+  }
+
+  .dk-prompt--long {
+    font-size: 20px;
+  }
+
+  .dk-option {
+    font-size: 16.5px;
+    min-height: 52px;
+  }
+
+  /* Answers sit low on the screen, within thumb reach. */
+  .dk-options {
+    margin-top: auto;
+  }
+
+  .dk-sentence {
+    font-size: 17.5px;
+    line-height: 1.5;
+  }
+
+  .dk-sentence--big {
+    font-size: 20px;
+  }
+
+  .dk-key {
+    height: 54px;
+  }
+
+  .app-shell:has(> .game-shell > .dk-play),
+  .app-shell:has(> .game-shell > .dk-results) {
+    padding: 0;
+    align-items: stretch;
+    background: #fff;
+  }
+
+  .game-shell:has(> .dk-play),
+  .game-shell:has(> .dk-results) {
+    max-width: none;
+    display: flex;
+    flex: 1;
+  }
+
+  .dk-results {
+    flex: 1;
+    border-radius: 0;
+    box-shadow: none;
+    padding: calc(16px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom));
+  }
+}
+
+/* Little room left above the keyboard (set by useKeyboardLock): drop the
+   topic chip line and tighten the sentence so the figure keeps its space. */
+html.dk-kb-short .dk-play--text .dk-meta {
+  display: none;
+}
+
+html.dk-kb-short .dk-play--text .dk-sentence {
+  font-size: 16px;
+}
+
+.dk-primary--soft {
+  background: var(--accent-bg);
+  color: var(--accent-dark);
+}
+
+.dk-primary--soft:hover {
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+}
+
+/* Diagram strokes (carried over from the original geometry game, with the
+   app's accent color for the highlighted parts). */
+.dk-figure line,
+.dk-figure polygon,
+.dk-figure circle,
+.dk-figure path {
+  fill: none;
+  stroke: #1c1c1c;
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.dk-figure .hl {
+  stroke: var(--accent);
+  stroke-width: 2.2;
+}
+
+.dk-figure .dsh {
+  stroke: #a3a3a3;
+  stroke-dasharray: 3 4;
+  stroke-width: 1.1;
+}
+
+.dk-figure .dsh.hl {
+  stroke: var(--accent);
+  opacity: 0.75;
+  stroke-width: 1.5;
+}
+
+.dk-figure .mk {
+  stroke-width: 1;
+  stroke: #555;
+  fill: none;
+}
+
+.dk-figure .hlm {
+  stroke: var(--accent);
+  stroke-width: 1.2;
+  fill: var(--accent);
+  fill-opacity: 0.13;
+}
+
+.dk-figure .dot {
+  fill: #1c1c1c;
+  stroke: none;
+}
+
+.dk-figure text {
+  font: italic 400 13.5px 'Times New Roman', Georgia, serif;
+  fill: #3a3a3a;
+  stroke: none;
+  text-anchor: middle;
+  dominant-baseline: middle;
+  direction: ltr;
+}
+
+.dk-figure text.a {
+  fill: var(--accent);
+  font-weight: 500;
+}

@@ -3,13 +3,26 @@ import { describeSettings } from './logic'
 import { useHtmlClassLock } from '../utils/useHtmlClassLock'
 import Fmt from './Fmt'
 
+function headline(percent) {
+  if (percent === 100) return 'מושלם!'
+  if (percent >= 80) return 'כל הכבוד!'
+  if (percent >= 50) return 'בדרך הנכונה'
+  return 'עוד סיבוב וזה יושב'
+}
+
+function formatTime(ms) {
+  const sec = Math.round(ms / 1000)
+  const m = Math.floor(sec / 60)
+  return m ? `${m}:${String(sec % 60).padStart(2, '0')}` : `${sec} שנ׳`
+}
+
 export default function DeckResults({ deck, settings, answers, elapsedMs, onPlayAgain, onNewSettings, onMistakesOnly, onExit }) {
   useHtmlClassLock('quant-gameplay-lock')
   const correct = answers.filter((a) => a.isCorrect).length
   const total = answers.length
   const percent = total ? Math.round((correct / total) * 100) : 0
-  const seconds = Math.round(elapsedMs / 1000)
   const mistakes = answers.filter((a) => !a.isCorrect)
+  const ringColor = percent >= 80 ? 'var(--success)' : percent >= 50 ? 'var(--warning)' : 'var(--danger)'
 
   useEffect(() => {
     function onKeyDown(e) {
@@ -27,61 +40,79 @@ export default function DeckResults({ deck, settings, answers, elapsedMs, onPlay
   })
 
   return (
-    <div className="results quant-results">
-      <div className="wizard-topbar">
-        <button className="icon-back-btn" onClick={onNewSettings} aria-label="הגדרות חדשות">
-          →
+    <div className="dk-card dk-results">
+      <div className="dk-play-top">
+        <button type="button" className="dk-icon-btn" onClick={onNewSettings} aria-label="חזרה להגדרות">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M6 6l12 12M18 6L6 18" />
+          </svg>
         </button>
       </div>
 
-      <h2>סיימת את התרגול!</h2>
-      <p className="summary-line">{describeSettings(deck, settings)}</p>
-
-      <div className="score-circle">
-        <div className="score-number">{percent}%</div>
-        <div className="score-sub">
-          {correct} מתוך {total} נכונות
+      <div className="dk-results-ring" style={{ '--p': percent, '--ring-color': ringColor }}>
+        <div>
+          <strong>{percent}%</strong>
+          <small>
+            {correct} מתוך {total}
+          </small>
         </div>
       </div>
 
-      <p className="time-line">זמן: {seconds} שניות</p>
+      <h2>{headline(percent)}</h2>
+      <p className="dk-results-sub">{describeSettings(deck, settings)}</p>
+
+      <div className="dk-stats">
+        <div className="dk-stat ok">
+          <b>{correct}</b>
+          <span>נכונות</span>
+        </div>
+        <div className="dk-stat bad">
+          <b>{mistakes.length}</b>
+          <span>טעויות</span>
+        </div>
+        <div className="dk-stat">
+          <b>{formatTime(elapsedMs)}</b>
+          <span>זמן</span>
+        </div>
+      </div>
 
       {mistakes.length > 0 && (
-        <div className="sivug-mistakes">
-          <div className="sivug-mistakes-title">כדאי לחזור על</div>
+        <div className="dk-mistakes">
+          <div className="dk-mistakes-title">כדאי לחזור על</div>
           {mistakes.map(({ question }) =>
             question.kind === 'text' ? (
-              <div key={question.id} className="sivug-mistake geo-mistake">
+              <div key={question.id} className="dk-mistake">
                 <span>
                   {question.text} <b>{question.answer}</b>
                   {question.suffix ? ` ${question.suffix}` : ''}
                 </span>
               </div>
             ) : (
-            <div key={question.id} className="sivug-mistake" dir={question.kind === 'num' ? 'ltr' : undefined}>
-              {question.ask && <span className="sivug-solution-ask">{question.ask}</span>}
-              <Fmt text={question.text} />
-              <span className="sivug-solution-arrow">{question.kind === 'num' ? '=' : '←'}</span>
-              <b>
-                <Fmt text={String(question.answer)} />
-              </b>
-            </div>
+              <div key={question.id} className="dk-mistake" dir={question.kind === 'num' ? 'ltr' : undefined}>
+                {question.ask && <span className="dk-mistake-ask">{question.ask}</span>}
+                <Fmt text={question.text} />
+                <span className="dk-solution-arrow">{question.kind === 'num' ? '=' : '←'}</span>
+                <b>
+                  <Fmt text={String(question.answer)} />
+                </b>
+              </div>
             ),
           )}
         </div>
       )}
 
-      <div className="results-actions">
-        <button className="primary-btn" onClick={onPlayAgain}>
-          שחק/י שוב
-        </button>
+      <div className="dk-actions">
         {mistakes.length > 0 && (
-          <button className="secondary-btn" onClick={onMistakesOnly}>
-            תרגול רק טעויות
+          <button type="button" className="dk-start" onClick={onMistakesOnly}>
+            תרגול רק הטעויות
+            <span className="dk-start-count">{mistakes.length}</span>
           </button>
         )}
+        <button type="button" className={mistakes.length > 0 ? 'dk-primary dk-primary--soft' : 'dk-start'} onClick={onPlayAgain}>
+          סיבוב נוסף
+        </button>
         {onExit && (
-          <button className="link-btn" onClick={onExit}>
+          <button type="button" className="dk-ghost" onClick={onExit}>
             חזרה לנושאים
           </button>
         )}

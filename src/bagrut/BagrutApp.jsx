@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import DeckSection from '../sivug/DeckSection'
 import { BAGRUT_CATEGORIES, BAGRUT_DECKS, migrateOldProgress } from './geometryDecks'
-import './bagrut.css'
 
 // "בגרות": geometry theorem memorization on the shared quiz engine - same
 // look, groups, retry loop, progress map and results as the other sections.

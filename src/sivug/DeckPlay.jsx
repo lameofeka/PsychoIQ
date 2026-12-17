@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { buildQuestion, getRoundQuestions } from './logic'
 import { recordFactResult, markFactLearned, overrideLastResult } from './stats'
 import { isTextCorrect, markMissing } from './textScore'
+import './deck.css'
 import { vibrateSuccess } from '../utils/haptics'
 import { useKeypadPress } from '../utils/useKeypadPress'
 import { useHtmlClassLock } from '../utils/useHtmlClassLock'
@@ -13,6 +14,61 @@ const MAX_ANSWER_DIGITS = 5
 // a few questions later and has to be answered right twice in a row.
 const RETRY_BUFFER = 5
 const RETRY_PASSES_NEEDED = 2
+
+// Sizes the quiz to the part of the screen above the on-screen keyboard and
+// cancels iOS's "scroll the field into view" pan, so the whole question
+// (diagram, sentence, answer field) always fits above the keyboard.
+function useKeyboardLock(active) {
+  useEffect(() => {
+    if (!active) return undefined
+    const root = document.documentElement
+    const body = document.body
+    root.classList.add('dk-kb-lock')
+    body.classList.add('dk-kb-lock')
+    const vv = window.visualViewport
+    function sync() {
+      const h = vv ? vv.height : window.innerHeight
+      root.style.setProperty('--dk-vh', `${Math.round(h)}px`)
+      root.classList.toggle('dk-kb-short', h < 520)
+      if (window.scrollY || window.scrollX) window.scrollTo(0, 0)
+    }
+    sync()
+    vv?.addEventListener('resize', sync)
+    vv?.addEventListener('scroll', sync)
+    window.addEventListener('resize', sync)
+    return () => {
+      vv?.removeEventListener('resize', sync)
+      vv?.removeEventListener('scroll', sync)
+      window.removeEventListener('resize', sync)
+      root.classList.remove('dk-kb-lock', 'dk-kb-short')
+      body.classList.remove('dk-kb-lock')
+      root.style.removeProperty('--dk-vh')
+    }
+  }, [active])
+}
+
+// Keeps focus (and so the keyboard) on the answer field when tapping
+// buttons or empty space inside the quiz.
+function keepFocus(e) {
+  if (e.target.closest('input, textarea')) return
+  e.preventDefault()
+}
+
+function CheckIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M5 12.5l4.5 4.5L19 7.5" />
+    </svg>
+  )
+}
+
+function CrossIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M6 6l12 12M18 6L6 18" />
+    </svg>
+  )
+}
 
 export default function DeckPlay({ deck, settings, onFinish, onExitQuiz }) {
   useHtmlClassLock('quant-gameplay-lock')
@@ -41,14 +97,20 @@ export default function DeckPlay({ deck, settings, onFinish, onExitQuiz }) {
 
   useEffect(() => () => clearTimeout(timerRef.current), [])
 
+  // Typed rounds (בגרות) keep the answer field focused for the whole round,
+  // so the phone keyboard stays open instead of dropping and popping back
+  // up between questions (which shoved the diagram around).
+  const typedRound = questions.some((q) => q.kind === 'text')
+  useKeyboardLock(typedRound)
+
   useEffect(() => {
-    if (current?.kind === 'num' || (current?.kind === 'text' && !feedback)) inputRef.current?.focus()
+    if (current?.kind === 'num' || current?.kind === 'text') inputRef.current?.focus({ preventScroll: true })
   }, [current, feedback])
 
   // Keyboard: 1-4 picks an option, Enter continues after a wrong answer.
   useEffect(() => {
     function onKeyDown(e) {
-      if (feedback === 'wrong' && (e.key === 'Enter' || e.key === ' ')) {
+      if (feedback === 'wrong' && (e.key === 'Enter' || (e.key === ' ' && current?.kind !== 'text'))) {
         e.preventDefault()
         advance()
         return
@@ -208,212 +270,232 @@ export default function DeckPlay({ deck, settings, onFinish, onExitQuiz }) {
     }
   }
   const figure = current.kind === 'text' && figuresOn ? deck.figureSvg?.(current.figure) : null
+  const isText = current.kind === 'text'
+  const isRetry = firstAttemptsRef.current.has(current.id) && !feedback
+
+  const solution =
+    current.kind === 'num' ? null : current.kind === 'text' ? null : (
+      <div className="dk-solution">
+        <Fmt text={current.text} />
+        <span className="dk-solution-arrow">←</span>
+        <b>
+          <Fmt text={String(current.answer)} />
+        </b>
+      </div>
+    )
 
   return (
-    <div className="gameplay sivug-gameplay">
-      <div className="wizard-topbar">
-        <button className="icon-back-btn" onClick={onExitQuiz} aria-label="יציאה מהתרגול">
-          →
+    <div
+      className={`dk-play ${isText ? 'dk-play--text' : ''} ${feedback ? `is-${feedback}` : ''}`}
+      onMouseDown={isText ? keepFocus : undefined}
+    >
+      <header className="dk-play-top">
+        <button type="button" className="dk-icon-btn" onClick={onExitQuiz} aria-label="יציאה מהתרגול">
+          <CrossIcon />
         </button>
-      </div>
+        <div className="dk-progress" aria-label={`${resolvedIds.size} מתוך ${total}`}>
+          <div className="dk-progress-fill" style={{ width: `${Math.max(progressPercent, 2)}%` }} />
+        </div>
+        <div className="dk-score">
+          <span className="dk-score-ok">{correctCount}</span>
+          <span className="dk-score-sep">/</span>
+          <span className="dk-score-bad">{wrongCount}</span>
+        </div>
+      </header>
 
-      <div className="quiz-progress">
-        <div className="quiz-progress-row">
-          <span>
-            {resolvedIds.size} / {total}
-          </span>
-          <span className="quiz-progress-score">
-            <span className="correct">✔︎ {correctCount}</span>
-            <span className="wrong">✘ {wrongCount}</span>
+      <main className="dk-stage">
+        <div className="dk-meta">
+          {current.ask && <span className="dk-chip">{current.ask}</span>}
+          {isRetry && <span className="dk-chip dk-chip--retry">חזרה</span>}
+          <span className="dk-counter">
+            {Math.min(resolvedIds.size + 1, total)} מתוך {total}
           </span>
         </div>
-        <div className="quiz-progress-track">
-          <div className="quiz-progress-fill" style={{ width: `${progressPercent}%` }} />
-        </div>
-      </div>
 
-      <div className={`question-card sivug-card ${feedback ?? ''}`}>
-        {current.ask && <div className="sivug-ask">{current.ask}</div>}
-        {current.kind === 'text' && figure && <div className="geo-fig" dangerouslySetInnerHTML={{ __html: figure }} />}
-        {current.kind === 'text' ? (
-          <p className="geo-q">
-            {current.text}{' '}
-            {feedback ? (
-              <b className={`geo-answer ${feedback}`}>
-                {markMissing(current.answer, missing ?? new Set()).map(({ w, miss }, i) => (
-                  <span key={i}>
-                    {i > 0 && ' '}
-                    {miss && feedback === 'wrong' ? <u className="geo-miss">{w}</u> : w}
-                  </span>
-                ))}
-              </b>
-            ) : (
-              <span className="geo-blank">{' '}</span>
-            )}
-            {current.suffix ? ` ${current.suffix}` : ''}
-          </p>
+        {isText ? (
+          <>
+            {figure && <div className="dk-figure" dangerouslySetInnerHTML={{ __html: figure }} />}
+            <p className={`dk-sentence ${figure ? '' : 'dk-sentence--big'}`}>
+              {current.text}{' '}
+              {feedback ? (
+                <b className={`dk-fill dk-fill--${feedback}`}>
+                  {markMissing(current.answer, missing ?? new Set()).map(({ w, miss }, i) => (
+                    <span key={i}>
+                      {i > 0 && ' '}
+                      {miss && feedback === 'wrong' ? <u className="dk-miss">{w}</u> : w}
+                    </span>
+                  ))}
+                </b>
+              ) : (
+                <span className="dk-blank">{input ? <span className="dk-typed">{input}</span> : ' '}</span>
+              )}
+              {current.suffix ? ` ${current.suffix}` : ''}
+            </p>
+          </>
         ) : (
-        <div className={`sivug-q ${current.text.length > 26 ? 'long' : ''}`} dir={current.kind === 'num' ? 'ltr' : undefined}>
-          <Fmt text={current.text} />
-          {current.kind === 'num' && (
-            <span className="sivug-num-answer" dir="ltr">
-              {' = '}
-              <span className="answer-blank">{feedback ? current.answer : ' '}</span>
-            </span>
-          )}
-        </div>
-        )}
-
-        {current.kind === 'text' && (
-          <form
-            className="geo-form"
-            onSubmit={(e) => {
-              e.preventDefault()
-              submit(input)
-            }}
-          >
-            <input
-              ref={inputRef}
-              type="text"
-              dir="rtl"
-              value={input}
-              disabled={!!feedback}
-              onChange={(e) => setInput(e.target.value)}
-              placeholder="השלם את המשפט"
-              aria-label="השלם את המשפט"
-              autoComplete="off"
-              autoCorrect="off"
-              spellCheck={false}
-              enterKeyHint="send"
-            />
-            <button type="submit" className="primary-btn" disabled={!!feedback}>
-              בדיקה
-            </button>
-          </form>
+          <div className={`dk-prompt ${current.text.length > 26 ? 'dk-prompt--long' : ''}`} dir={current.kind === 'num' ? 'ltr' : undefined}>
+            <Fmt text={current.text} />
+            {current.kind === 'num' && (
+              <span className="dk-num-eq">
+                {' = '}
+                <span className={`dk-num-blank ${feedback ? `dk-fill--${feedback}` : ''}`}>
+                  {feedback ? current.answer : input || ' '}
+                </span>
+              </span>
+            )}
+          </div>
         )}
 
         {current.kind === 'mc' && (
-          <div className="sivug-options">
+          <div className="dk-options">
             {current.options.map((opt, i) => {
-              const state =
-                feedback && opt === current.answer ? 'good' : feedback && opt === picked ? 'bad' : ''
+              const state = feedback && opt === current.answer ? 'good' : feedback && opt === picked ? 'bad' : ''
               return (
                 <button
                   key={opt}
                   type="button"
-                  className={`sivug-option ${state}`}
+                  className={`dk-option ${state}`}
                   disabled={!!feedback}
                   onClick={() => submit(opt)}
                 >
-                  <span className="sivug-option-key">{i + 1}</span>
+                  <span className="dk-option-key">{['א', 'ב', 'ג', 'ד'][i]}</span>
                   <Fmt text={opt} />
+                  {state === 'good' && (
+                    <span className="dk-option-mark">
+                      <CheckIcon />
+                    </span>
+                  )}
+                  {state === 'bad' && (
+                    <span className="dk-option-mark">
+                      <CrossIcon />
+                    </span>
+                  )}
                 </button>
               )
             })}
           </div>
         )}
+      </main>
 
-        {current.kind === 'num' && (
-          <form
-            onSubmit={(e) => {
-              e.preventDefault()
-              submit(inputValueRef.current)
+      {feedback && (
+        <div className={`dk-verdict dk-verdict--${feedback}`} role="status">
+          <span className="dk-verdict-icon">{feedback === 'correct' ? <CheckIcon /> : <CrossIcon />}</span>
+          <span className="dk-verdict-text">{feedback === 'correct' ? 'נכון!' : 'לא נכון'}</span>
+          {feedback === 'wrong' && isText && (
+            <button type="button" className="dk-link" onClick={overrideCorrect}>
+              בעצם עניתי נכון
+            </button>
+          )}
+        </div>
+      )}
+
+      {feedback === 'wrong' && current.kind !== 'mc' && solution}
+
+      {isText && (
+        <form
+          className="dk-answer"
+          onSubmit={(e) => {
+            e.preventDefault()
+            if (feedback) advance()
+            else submit(input)
+          }}
+        >
+          <input
+            ref={inputRef}
+            type="text"
+            dir="rtl"
+            value={input}
+            onChange={(e) => {
+              if (!feedback) setInput(e.target.value)
+            }}
+            placeholder="השלם את המשפט"
+            aria-label="השלם את המשפט"
+            autoComplete="off"
+            autoCorrect="off"
+            autoCapitalize="off"
+            spellCheck={false}
+            enterKeyHint={feedback ? 'next' : 'send'}
+          />
+          <button type="submit" className={`dk-answer-btn ${feedback ? 'is-next' : ''}`}>
+            {feedback ? 'המשך' : 'בדיקה'}
+          </button>
+        </form>
+      )}
+
+      {!isText && feedback === 'wrong' && (
+        <div className="dk-bottom">
+          <button className="dk-primary" onClick={advance} autoFocus>
+            המשך
+          </button>
+        </div>
+      )}
+
+      {current.kind === 'num' && (
+        <input
+          ref={inputRef}
+          className="dk-hidden-input"
+          type="text"
+          inputMode="none"
+          readOnly
+          value={input}
+          onKeyDown={onInputKeyDown}
+          aria-label="התשובה שלך"
+        />
+      )}
+
+      {current.kind === 'num' && !feedback && (
+        <div className="dk-keypad">
+          {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((d) => (
+            <button
+              key={d}
+              type="button"
+              className={`dk-key ${pressedKey === d ? 'pressed' : ''}`}
+              onClick={() => {
+                press(d)
+                appendDigit(d)
+              }}
+            >
+              {d}
+            </button>
+          ))}
+          <button
+            type="button"
+            className={`dk-key dk-key--soft ${pressedKey === 'clear' ? 'pressed' : ''}`}
+            onClick={() => {
+              press('clear')
+              clearInput()
+            }}
+            disabled={input === ''}
+          >
+            נקה
+          </button>
+          <button
+            type="button"
+            className={`dk-key ${pressedKey === '0' ? 'pressed' : ''}`}
+            onClick={() => {
+              press('0')
+              appendDigit('0')
             }}
           >
-            <input
-              ref={inputRef}
-              type="text"
-              inputMode="none"
-              readOnly
-              value={input}
-              disabled={!!feedback}
-              onKeyDown={onInputKeyDown}
-              placeholder="התשובה שלך"
-              aria-label="התשובה שלך"
-              autoFocus
-            />
-          </form>
-        )}
-
-        {feedback === 'correct' && <div className="feedback-msg correct">נכון ✔</div>}
-        {feedback === 'wrong' && (
-          <div className="sivug-wrong">
-            <div className="feedback-msg wrong">לא נכון</div>
-            {current.kind !== 'text' && (
-            <div className="sivug-solution" dir={current.kind === 'num' ? 'ltr' : undefined}>
-              {current.ask && <span className="sivug-solution-ask">{current.ask}</span>}
-              <Fmt text={current.text} />
-              <span className="sivug-solution-arrow">{current.kind === 'num' ? '=' : '←'}</span>
-              <b>
-                <Fmt text={String(current.answer)} />
-              </b>
-            </div>
-            )}
-            <button className="primary-btn" onClick={advance} autoFocus>
-              המשך
-            </button>
-            {current.kind === 'text' && (
-              <button className="link-btn geo-override" onClick={overrideCorrect}>
-                בעצם עניתי נכון
-              </button>
-            )}
-          </div>
-        )}
-
-        {current.kind === 'num' && !feedback && (
-          <div className="numeric-keypad">
-            {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((d) => (
-              <button
-                key={d}
-                type="button"
-                className={`keypad-btn ${pressedKey === d ? 'pressed' : ''}`}
-                onClick={() => {
-                  press(d)
-                  appendDigit(d)
-                }}
-              >
-                {d}
-              </button>
-            ))}
-            <button
-              type="button"
-              className={`keypad-btn keypad-clear ${pressedKey === 'clear' ? 'pressed' : ''}`}
-              onClick={() => {
-                press('clear')
-                clearInput()
-              }}
-              disabled={input === ''}
-            >
-              נקה
-            </button>
-            <button
-              type="button"
-              className={`keypad-btn ${pressedKey === '0' ? 'pressed' : ''}`}
-              onClick={() => {
-                press('0')
-                appendDigit('0')
-              }}
-            >
-              0
-            </button>
-            <button
-              type="button"
-              className={`keypad-btn keypad-action ${pressedKey === 'backspace' ? 'pressed' : ''}`}
-              onClick={() => {
-                press('backspace')
-                backspace()
-              }}
-              aria-label="מחיקת ספרה"
-            >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M21 4H8l-6 8 6 8h13a1 1 0 0 0 1-1V5a1 1 0 0 0-1-1z" />
-                <line x1="17" y1="9" x2="11" y2="15" />
-                <line x1="11" y1="9" x2="17" y2="15" />
-              </svg>
-            </button>
-          </div>
-        )}
-      </div>
+            0
+          </button>
+          <button
+            type="button"
+            className={`dk-key dk-key--soft ${pressedKey === 'backspace' ? 'pressed' : ''}`}
+            onClick={() => {
+              press('backspace')
+              backspace()
+            }}
+            aria-label="מחיקת ספרה"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M21 4H8l-6 8 6 8h13a1 1 0 0 0 1-1V5a1 1 0 0 0-1-1z" />
+              <line x1="17" y1="9" x2="11" y2="15" />
+              <line x1="11" y1="9" x2="17" y2="15" />
+            </svg>
+          </button>
+        </div>
+      )}
     </div>
   )
 }
