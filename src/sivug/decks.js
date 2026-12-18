@@ -13,6 +13,11 @@
 //          mistakes). Without it, distractors come from the other answers
 //          in the same group, then the rest of the deck.
 //   ask  - optional Hebrew line above the prompt (overrides group/deck ask)
+//   open - on a group (or a single fact): string answers are typed on the
+//          math keypad instead of picked from four options (forward
+//          direction only; reverse stays multiple choice). open: false on
+//          a fact opts it out.
+//   alt  - other accepted spellings of an open answer (1/√3 for √3/3).
 //   rq / ra - reverse question for typed-answer facts (e.g. √289 -> 17).
 //          String facts reverse by swapping q and a automatically.
 
@@ -125,6 +130,7 @@ export const DECKS = [
     groups: [
       {
         name: 'שורשים',
+        open: true,
         facts: [
           { q: '√2', a: '1.414', w: ['1.141', '1.732', '1.441'] },
           { q: '√3', a: '1.732', w: ['1.723', '1.414', '1.371'] },
@@ -135,9 +141,10 @@ export const DECKS = [
       },
       {
         name: 'קבועים',
+        open: true,
         facts: [
           { q: 'e', a: '2.718', w: ['2.817', '2.178', '3.142'] },
-          { q: 'π', a: '3.1416', w: ['3.1146', '3.1614', '2.718'] },
+          { q: 'π', a: '3.1416', alt: ['3.14', '3.142'], w: ['3.1146', '3.1614', '2.718'] },
           { q: 'ln 2', a: '0.693', w: ['0.639', '0.301', '1.099'] },
           { q: 'ln 3', a: '1.099', w: ['1.909', '0.477', '0.693'] },
           { q: 'log_{10} 2', a: '0.301', w: ['0.693', '0.310', '0.477'] },
@@ -156,6 +163,7 @@ export const DECKS = [
     groups: [
       {
         name: 'הוצאה מהשורש',
+        open: true,
         facts: [
           { q: '√8', a: '2√2' },
           { q: '√12', a: '2√3' },
@@ -175,6 +183,7 @@ export const DECKS = [
       },
       {
         name: 'שורש במכנה',
+        open: true,
         ask: 'הוצא את השורש מהמכנה',
         facts: [
           { q: '1 / √2', a: '√2 / 2' },
@@ -188,7 +197,7 @@ export const DECKS = [
           { q: '1 / (√2 + 1)', a: '√2 − 1', w: ['√2 + 1', '(√2 − 1) / 3', '1 − √2'] },
           { q: '1 / (√3 − 1)', a: '(√3 + 1) / 2', w: ['√3 + 1', '(√3 − 1) / 2', '(√3 + 1) / 4'] },
           { q: '2 / (√3 + 1)', a: '√3 − 1', w: ['√3 + 1', '(√3 − 1) / 2', '2√3 − 2'] },
-          { q: '1 / (2 − √3)', a: '2 + √3', w: ['2 − √3', '(2 + √3) / 7', '√3 − 2'] },
+          { q: '1 / (2 − √3)', a: '2 + √3', alt: ['√3 + 2'], w: ['2 − √3', '(2 + √3) / 7', '√3 − 2'] },
         ],
       },
     ],
@@ -339,11 +348,14 @@ export const DECKS = [
     title: 'טבלת ערכים ומעגל היחידה',
     shortTitle: 'ערכים',
     reverse: true,
+    // Equivalent spellings accepted on any open answer in this deck.
+    alts: { '√2/2': ['1/√2'], '−√2/2': ['−1/√2'], '√3/3': ['1/√3'], '1/2': ['0.5'], '−1/2': ['−0.5'] },
     ask: 'כמה זה?',
     rask: 'איזה ביטוי שווה לזה?',
     groups: [
       {
         name: 'sin',
+        open: true,
         facts: [
           { q: 'sin 0', a: '0' },
           { q: 'sin(π/6)', a: '1/2' },
@@ -354,6 +366,7 @@ export const DECKS = [
       },
       {
         name: 'cos',
+        open: true,
         facts: [
           { q: 'cos 0', a: '1' },
           { q: 'cos(π/6)', a: '√3/2' },
@@ -364,16 +377,18 @@ export const DECKS = [
       },
       {
         name: 'tan',
+        open: true,
         facts: [
           { q: 'tan 0', a: '0' },
-          { q: 'tan(π/6)', a: '√3/3', w: ['√3', '1/2', '√2/2'] },
+          { q: 'tan(π/6)', a: '√3/3', alt: ['1/√3'], w: ['√3', '1/2', '√2/2'] },
           { q: 'tan(π/4)', a: '1' },
           { q: 'tan(π/3)', a: '√3', w: ['√3/3', '√3/2', '1'] },
-          { q: 'tan(π/2)', a: 'לא מוגדר', w: ['0', '1', '√3'] },
+          { q: 'tan(π/2)', a: 'לא מוגדר', open: false, w: ['0', '1', '√3'] },
         ],
       },
       {
         name: 'זוויות נוספות',
+        open: true,
         facts: [
           { q: 'sin π', a: '0' },
           { q: 'cos π', a: '−1' },
@@ -391,6 +406,7 @@ export const DECKS = [
       },
       {
         name: 'arctan ופונקציות הפוכות',
+        open: true,
         facts: [
           { q: 'arctan 1', a: 'π/4' },
           { q: 'arctan √3', a: 'π/3' },
@@ -415,6 +431,7 @@ export const DECKS = [
       },
       {
         name: 'רדיאנים ומעלות',
+        open: true,
         ask: 'כמה מעלות?',
         rask: 'כמה ברדיאנים?',
         facts: [
@@ -811,6 +828,7 @@ export const DECKS = [
     groups: [
       {
         name: 'חזקות של i',
+        open: true,
         facts: [
           { q: 'i²', a: '−1' },
           { q: 'i³', a: '−i' },

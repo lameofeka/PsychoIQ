@@ -88,10 +88,10 @@ export default function DeckResults({ deck, settings, answers, elapsedMs, onPlay
                 </span>
               </div>
             ) : (
-              <div key={question.id} className="dk-mistake" dir={question.kind === 'num' ? 'ltr' : undefined}>
+              <div key={question.id} className="dk-mistake" dir={question.kind === 'num' || question.kind === 'expr' ? 'ltr' : undefined}>
                 {question.ask && <span className="dk-mistake-ask">{question.ask}</span>}
                 <Fmt text={question.text} />
-                <span className="dk-solution-arrow">{question.kind === 'num' ? '=' : '←'}</span>
+                <span className="dk-solution-arrow">{question.kind === 'num' || question.kind === 'expr' ? '=' : '←'}</span>
                 <b>
                   <Fmt text={String(question.answer)} />
                 </b>

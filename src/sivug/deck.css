@@ -899,6 +899,35 @@
   opacity: 0.4;
 }
 
+/* Math keypad (open answers): 4 columns, a full-width "בדיקה" key at the end. */
+.dk-keypad--expr {
+  grid-template-columns: repeat(4, 1fr);
+  gap: 7px;
+}
+
+.dk-keypad--expr .dk-key {
+  height: 50px;
+  font-size: 22px;
+}
+
+.dk-keypad--expr .dk-key--check {
+  grid-column: 1 / -1;
+  font-size: 17px;
+  font-weight: 700;
+  background: var(--accent);
+  color: #fff;
+  box-shadow: none;
+}
+
+.dk-expr-blank {
+  min-width: 3em;
+}
+
+.dk-solution--typed {
+  font-size: 15px;
+  color: var(--muted);
+}
+
 /* Typed sentence cards (בגרות) */
 .dk-figure {
   flex: 1 1 auto;

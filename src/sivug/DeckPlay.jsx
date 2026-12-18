@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { buildQuestion, getRoundQuestions } from './logic'
+import { buildQuestion, getRoundQuestions, normExpr } from './logic'
 import { recordFactResult, markFactLearned, overrideLastResult } from './stats'
 import { isTextCorrect, markMissing } from './textScore'
 import './deck.css'
@@ -10,6 +10,11 @@ import Fmt from './Fmt'
 
 const CORRECT_DELAY_MS = 750
 const MAX_ANSWER_DIGITS = 5
+const MAX_EXPR_LENGTH = 16
+// Math keypad for open answers, laid out left to right.
+const EXPR_KEYS = ['7', '8', '9', '√', '4', '5', '6', 'π', '1', '2', '3', '/', '.', '0', '−', '+', '(', ')', 'i']
+// Physical keyboard shortcuts for the symbols.
+const EXPR_KEYMAP = { '-': '−', r: '√', v: '√', p: 'π', I: 'i' }
 // Same buffered-retry rules as the psychometric quizzes: a miss comes back
 // a few questions later and has to be answered right twice in a row.
 const RETRY_BUFFER = 5
@@ -104,7 +109,7 @@ export default function DeckPlay({ deck, settings, onFinish, onExitQuiz }) {
   useKeyboardLock(typedRound)
 
   useEffect(() => {
-    if (current?.kind === 'num' || current?.kind === 'text') inputRef.current?.focus({ preventScroll: true })
+    if (current?.kind === 'num' || current?.kind === 'text' || current?.kind === 'expr') inputRef.current?.focus({ preventScroll: true })
   }, [current, feedback])
 
   // Keyboard: 1-4 picks an option, Enter continues after a wrong answer.
@@ -133,6 +138,9 @@ export default function DeckPlay({ deck, settings, onFinish, onExitQuiz }) {
     if (question.kind === 'num') {
       const empty = String(value).trim() === ''
       isCorrect = !empty && Number(value) === question.answer
+    } else if (question.kind === 'expr') {
+      const typed = normExpr(value)
+      isCorrect = typed !== '' && question.accepted.includes(typed)
     } else if (question.kind === 'text') {
       const result = isTextCorrect(question.answer, String(value))
       isCorrect = result.ok
@@ -260,6 +268,37 @@ export default function DeckPlay({ deck, settings, onFinish, onExitQuiz }) {
     }
   }
 
+  // ---- open answers (math keypad)
+  function appendSymbol(sym) {
+    if (feedback || inputValueRef.current.length >= MAX_EXPR_LENGTH) return
+    const next = inputValueRef.current + sym
+    inputValueRef.current = next
+    setInput(next)
+  }
+
+  function exprBackspace() {
+    if (feedback || inputValueRef.current === '') return
+    const next = inputValueRef.current.slice(0, -1)
+    inputValueRef.current = next
+    setInput(next)
+  }
+
+  function onExprKeyDown(e) {
+    if (feedback || e.ctrlKey || e.metaKey || e.altKey) return
+    const sym = EXPR_KEYMAP[e.key] ?? e.key
+    if (EXPR_KEYS.includes(sym)) {
+      e.preventDefault()
+      press(sym)
+      appendSymbol(sym)
+    } else if (e.key === 'Backspace') {
+      e.preventDefault()
+      exprBackspace()
+    } else if (e.key === 'Enter') {
+      e.preventDefault()
+      if (inputValueRef.current) submit(inputValueRef.current)
+    }
+  }
+
   if (!current) return null
   let figuresOn = settings.figures
   if (figuresOn === undefined) {
@@ -271,10 +310,15 @@ export default function DeckPlay({ deck, settings, onFinish, onExitQuiz }) {
   }
   const figure = current.kind === 'text' && figuresOn ? deck.figureSvg?.(current.figure) : null
   const isText = current.kind === 'text'
+  const isExpr = current.kind === 'expr'
   const isRetry = firstAttemptsRef.current.has(current.id) && !feedback
 
   const solution =
-    current.kind === 'num' ? null : current.kind === 'text' ? null : (
+    current.kind === 'num' || current.kind === 'text' ? null : isExpr ? (
+      <div className="dk-solution dk-solution--typed">
+        כתבת: <bdi dir="ltr">{input}</bdi>
+      </div>
+    ) : (
       <div className="dk-solution">
         <Fmt text={current.text} />
         <span className="dk-solution-arrow">←</span>
@@ -333,13 +377,21 @@ export default function DeckPlay({ deck, settings, onFinish, onExitQuiz }) {
             </p>
           </>
         ) : (
-          <div className={`dk-prompt ${current.text.length > 26 ? 'dk-prompt--long' : ''}`} dir={current.kind === 'num' ? 'ltr' : undefined}>
+          <div className={`dk-prompt ${current.text.length > 26 ? 'dk-prompt--long' : ''}`} dir={current.kind === 'num' || isExpr ? 'ltr' : undefined}>
             <Fmt text={current.text} />
             {current.kind === 'num' && (
               <span className="dk-num-eq">
                 {' = '}
                 <span className={`dk-num-blank ${feedback ? `dk-fill--${feedback}` : ''}`}>
                   {feedback ? current.answer : input || ' '}
+                </span>
+              </span>
+            )}
+            {isExpr && (
+              <span className="dk-num-eq">
+                {' = '}
+                <span className={`dk-num-blank dk-expr-blank ${feedback ? `dk-fill--${feedback}` : ''}`}>
+                  {feedback ? <Fmt text={current.answer} /> : input || ' '}
                 </span>
               </span>
             )}
@@ -381,7 +433,7 @@ export default function DeckPlay({ deck, settings, onFinish, onExitQuiz }) {
         <div className={`dk-verdict dk-verdict--${feedback}`} role="status">
           <span className="dk-verdict-icon">{feedback === 'correct' ? <CheckIcon /> : <CrossIcon />}</span>
           <span className="dk-verdict-text">{feedback === 'correct' ? 'נכון!' : 'לא נכון'}</span>
-          {feedback === 'wrong' && isText && (
+          {feedback === 'wrong' && (isText || isExpr) && (
             <button type="button" className="dk-link" onClick={overrideCorrect}>
               בעצם עניתי נכון
             </button>
@@ -426,6 +478,56 @@ export default function DeckPlay({ deck, settings, onFinish, onExitQuiz }) {
         <div className="dk-bottom">
           <button className="dk-primary" onClick={advance} autoFocus>
             המשך
+          </button>
+        </div>
+      )}
+
+      {isExpr && (
+        <input
+          ref={inputRef}
+          className="dk-hidden-input"
+          type="text"
+          inputMode="none"
+          readOnly
+          value={input}
+          onKeyDown={onExprKeyDown}
+          aria-label="התשובה שלך"
+        />
+      )}
+
+      {isExpr && !feedback && (
+        <div className="dk-keypad dk-keypad--expr">
+          {EXPR_KEYS.map((k) => (
+            <button
+              key={k}
+              type="button"
+              className={`dk-key ${pressedKey === k ? 'pressed' : ''}`}
+              onClick={() => {
+                press(k)
+                appendSymbol(k)
+              }}
+            >
+              {k}
+            </button>
+          ))}
+          <button
+            type="button"
+            className={`dk-key dk-key--soft ${pressedKey === 'backspace' ? 'pressed' : ''}`}
+            onClick={() => {
+              press('backspace')
+              exprBackspace()
+            }}
+            disabled={input === ''}
+            aria-label="מחיקה"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M21 4H8l-6 8 6 8h13a1 1 0 0 0 1-1V5a1 1 0 0 0-1-1z" />
+              <line x1="17" y1="9" x2="11" y2="15" />
+              <line x1="11" y1="9" x2="17" y2="15" />
+            </svg>
+          </button>
+          <button type="button" className="dk-key dk-key--check" onClick={() => submit(input)} disabled={input === ''}>
+            בדיקה
           </button>
         </div>
       )}

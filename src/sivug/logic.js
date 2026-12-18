@@ -27,6 +27,16 @@ function pickDistinct(candidates, exclude, count) {
   return out
 }
 
+// Canonical form of a typed expression: no spaces, one minus sign, no
+// multiplication dots, no degree sign (so "30" matches "30°").
+export function normExpr(value) {
+  return String(value)
+    .replace(/\s+/g, '')
+    .replace(/[-‐‑–]/g, '−')
+    .replace(/[·*×]/g, '')
+    .replace(/°/g, '')
+}
+
 function canReverse(fact) {
   return typeof fact.a === 'number' ? fact.rq != null : true
 }
@@ -34,6 +44,8 @@ function canReverse(fact) {
 // Builds one question from a fact, in the requested direction.
 //   kind 'num' -> typed on the keypad, answer is a number
 //   kind 'mc'  -> four options, answer is the correct option's text
+//   kind 'expr'-> typed on the math keypad (√ π / − i ...), compared after
+//                normExpr against the answer and its accepted spellings
 export function buildQuestion(deck, fact, reverse, id) {
   const group = deck.groups[fact.group]
 
@@ -63,6 +75,22 @@ export function buildQuestion(deck, fact, reverse, id) {
       return { id, fact, reverse: true, kind: 'num', ask: group.rask ?? deck.rask, text: fact.rq, answer: fact.ra, shown: `${fact.rq}`, full: `${fact.rq}  →  ${fact.ra}` }
     }
     return { id, fact, reverse: false, kind: 'num', ask: fact.ask ?? group.ask ?? deck.ask, text: fact.q, answer: fact.a, full: `${fact.q} = ${fact.a}` }
+  }
+
+  // Open answer: a short expression typed on the math keypad.
+  const isOpen = fact.open ?? group.open ?? false
+  if (!reverse && isOpen) {
+    const accepted = [fact.a, ...(fact.alt ?? []), ...(deck.alts?.[fact.a] ?? [])]
+    return {
+      id,
+      fact,
+      reverse: false,
+      kind: 'expr',
+      ask: fact.ask ?? group.ask ?? deck.ask,
+      text: fact.q,
+      answer: fact.a,
+      accepted: accepted.map(normExpr),
+    }
   }
 
   if (reverse) {
