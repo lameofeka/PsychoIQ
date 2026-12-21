@@ -1391,3 +1391,197 @@ html.dk-kb-short .dk-play--text .dk-sentence {
   fill: var(--accent);
   font-weight: 500;
 }
+
+/* ---- Function graphs (בגרות · דיפרנציאלי) ---- */
+svg.pl line,
+svg.pl path,
+svg.pl rect {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+svg.pl .pl-ax {
+  stroke: #6b6b78;
+  stroke-width: 1.1;
+}
+
+svg.pl .pl-tick {
+  stroke: #6b6b78;
+  stroke-width: 1;
+}
+
+svg.pl .pl-f {
+  stroke: #9a98a8;
+  stroke-width: 1.8;
+  stroke-dasharray: 5 4;
+}
+
+svg.pl .pl-g {
+  stroke: var(--accent);
+  stroke-width: 2.6;
+}
+
+svg.pl .pl-asy {
+  stroke: color-mix(in srgb, var(--accent) 55%, transparent);
+  stroke-width: 1;
+  stroke-dasharray: 2 4;
+}
+
+svg.pl .pl-legend {
+  fill: rgba(255, 255, 255, 0.92);
+  stroke: var(--border);
+  stroke-width: 1;
+}
+
+svg.pl text {
+  font: italic 400 12px 'Times New Roman', Georgia, serif;
+  fill: #55546a;
+  stroke: none;
+  direction: ltr;
+  dominant-baseline: middle;
+}
+
+svg.pl .pl-lbl,
+svg.pl .pl-num {
+  text-anchor: middle;
+  font-size: 11px;
+}
+
+svg.pl .pl-key {
+  text-anchor: start;
+  font-size: 12.5px;
+}
+
+svg.pl .pl-key--g {
+  fill: var(--accent-dark);
+  font-weight: 600;
+}
+
+/* "הצג / הסתר שרטוט" inside the quiz */
+.dk-fig-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--card-bg);
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.dk-fig-toggle svg {
+  width: 15px;
+  height: 15px;
+}
+
+.dk-fig-toggle.on {
+  border-color: color-mix(in srgb, var(--accent) 40%, var(--border));
+  color: var(--accent-dark);
+}
+
+/* Prompt under a graph: smaller, so graph + options fit one screen. */
+.dk-prompt--fig {
+  padding: 4px 8px;
+  font-size: 21px;
+  background: none;
+}
+
+.dk-prompt--fig.dk-prompt--long {
+  font-size: 18px;
+}
+
+.dk-prompt--stack {
+  flex-direction: column;
+  align-items: center;
+}
+
+.dk-play .dk-figure {
+  max-height: 290px;
+}
+
+/* True / false: two side-by-side buttons. */
+.dk-options--tf {
+  grid-template-columns: 1fr 1fr;
+}
+
+.dk-options--tf .dk-option {
+  justify-content: center;
+}
+
+/* Picture answers: 2 x 2 grid of small graphs. */
+.dk-options--fig {
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.dk-option--fig {
+  padding: 6px;
+  min-height: 0;
+  gap: 0;
+  align-items: stretch;
+}
+
+.dk-option--fig .dk-option-key {
+  position: absolute;
+  top: 6px;
+  inset-inline-start: 6px;
+  width: 22px;
+  height: 22px;
+  font-size: 12px;
+}
+
+.dk-option--fig .dk-option-mark {
+  position: absolute;
+  top: 6px;
+  inset-inline-end: 6px;
+}
+
+.dk-option-fig {
+  flex: 1;
+  display: block;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.dk-option-fig svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+@media (max-width: 600px) {
+  .dk-prompt--fig {
+    font-size: 19px;
+    padding: 2px 4px;
+  }
+
+  .dk-prompt--fig.dk-prompt--long {
+    font-size: 16.5px;
+  }
+
+  .dk-play .dk-figure {
+    max-height: 240px;
+  }
+}
+
+@media (max-width: 600px) {
+  .dk-play:not(.dk-play--text):not(:has(.dk-keypad)) .dk-figure {
+    min-height: 200px;
+    flex: 1 1 200px;
+  }
+}
+
+.dk-play:has(.dk-keypad) .dk-figure {
+  min-height: 120px;
+}
+
+.dk-options--tf .dk-option-key {
+  display: none;
+}
+
+.dk-options--tf .dk-option .fmt {
+  flex: none;
+}

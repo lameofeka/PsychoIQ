@@ -1,6 +1,7 @@
 import { RAW } from './geometryRaw'
 import { markFactLearned } from '../sivug/stats'
 import { figureSvg } from './diagrams'
+import { DIFFERENTIAL_DECKS } from './differentialDecks'
 
 // "בגרות" decks, in the same shape as the "סיווג" decks (see
 // sivug/decks.js) so both run on the same quiz engine. Every card is a
@@ -47,7 +48,15 @@ function chunkGroups(facts) {
   return groups
 }
 
-export const BAGRUT_CATEGORIES = [{ value: 'geometry', label: 'גיאומטריה' }]
+export const BAGRUT_CATEGORIES = [
+  { value: 'geometry', label: 'גיאומטריה' },
+  { value: 'calculus', label: 'דיפרנציאלי' },
+]
+
+export const BAGRUT_ICONS = {
+  geometry: 'M12 4L3 20h18L12 4z',
+  calculus: 'M3 20h18M4 4v16M5 17c3 0 4-11 7-11s3 7 5 7 2-3 3-3',
+}
 
 export const BAGRUT_DECKS = [
   ...MODES.map(({ m, title, shortTitle }) => ({
@@ -74,6 +83,7 @@ export const BAGRUT_DECKS = [
     mapStyle: 'dots',
     groups: MODES.map(({ m, title }) => ({ name: title, facts: byMode[m].map((f) => ({ ...f })) })),
   },
+  ...DIFFERENTIAL_DECKS,
 ]
 
 for (const deck of BAGRUT_DECKS) {

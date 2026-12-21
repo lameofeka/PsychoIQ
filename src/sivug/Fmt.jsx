@@ -15,8 +15,18 @@ function parseMath(text) {
   return parts
 }
 
+// Inside a Hebrew sentence, each math run ("y = −4", "f(x) ≥ 0",
+// "(2, −3)") is wrapped in Unicode LTR isolates so the bidi algorithm
+// can't reorder its pieces (e.g. showing "4− = y").
+const MATH_RUN = /[A-Za-z0-9(|[√−∞][A-Za-z0-9 ().,=+−/|√²³^{}[\]∞<>≥≤→↔_]*[A-Za-z0-9)|²³∞}\]]|[A-Za-z0-9]/g
+
+function isolateMath(text) {
+  if (!/[א-ת]/.test(text)) return text
+  return text.replace(MATH_RUN, (m) => `⁦${m}⁩`)
+}
+
 export default function Fmt({ text, className }) {
-  const value = String(text)
+  const value = isolateMath(String(text))
   return (
     <bdi className={`fmt ${className ?? ''}`} dir="auto">
       {parseMath(value).map((p, i) =>

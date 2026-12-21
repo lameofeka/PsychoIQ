@@ -14,7 +14,8 @@ const MAX_EXPR_LENGTH = 16
 // Math keypad for open answers, laid out left to right.
 const EXPR_KEYS = ['7', '8', '9', '√', '4', '5', '6', 'π', '1', '2', '3', '/', '.', '0', '−', '+', '(', ')', 'i']
 // Physical keyboard shortcuts for the symbols.
-const EXPR_KEYMAP = { '-': '−', r: '√', v: '√', p: 'π', I: 'i' }
+const EXPR_KEYMAP = { '-': '−', r: '√', v: '√', p: 'π', I: 'i', l: 'ln' }
+const FIGURES_KEY = 'psychoiq_deck_figures'
 // Same buffered-retry rules as the psychometric quizzes: a miss comes back
 // a few questions later and has to be answered right twice in a row.
 const RETRY_BUFFER = 5
@@ -88,6 +89,26 @@ export default function DeckPlay({ deck, settings, onFinish, onExitQuiz }) {
   const [wrongCount, setWrongCount] = useState(0)
   const [resolvedIds, setResolvedIds] = useState(() => new Set())
   const [pressedKey, press] = useKeypadPress()
+  const exprKeys = deck.exprKeys ?? EXPR_KEYS
+  // Show / hide the graph, switchable mid-round; remembered for next time.
+  const [showFigures, setShowFigures] = useState(() => {
+    if (settings.figures !== undefined) return settings.figures
+    try {
+      return localStorage.getItem(FIGURES_KEY) !== '0'
+    } catch {
+      return true
+    }
+  })
+  function toggleFigures() {
+    setShowFigures((v) => {
+      try {
+        localStorage.setItem(FIGURES_KEY, v ? '0' : '1')
+      } catch {
+        // ignore
+      }
+      return !v
+    })
+  }
   const startTimeRef = useRef(Date.now())
   const inputRef = useRef(null)
   const inputValueRef = useRef('')
@@ -286,7 +307,7 @@ export default function DeckPlay({ deck, settings, onFinish, onExitQuiz }) {
   function onExprKeyDown(e) {
     if (feedback || e.ctrlKey || e.metaKey || e.altKey) return
     const sym = EXPR_KEYMAP[e.key] ?? e.key
-    if (EXPR_KEYS.includes(sym)) {
+    if (exprKeys.includes(sym)) {
       e.preventDefault()
       press(sym)
       appendSymbol(sym)
@@ -300,15 +321,8 @@ export default function DeckPlay({ deck, settings, onFinish, onExitQuiz }) {
   }
 
   if (!current) return null
-  let figuresOn = settings.figures
-  if (figuresOn === undefined) {
-    try {
-      figuresOn = localStorage.getItem('psychoiq_deck_figures') !== '0'
-    } catch {
-      figuresOn = true
-    }
-  }
-  const figure = current.kind === 'text' && figuresOn ? deck.figureSvg?.(current.figure) : null
+  const canToggleFigure = !!(deck.figures && current.figure && !current.figureRequired)
+  const figure = current.figure && (current.figureRequired || showFigures) ? deck.figureSvg?.(current.figure) : null
   const isText = current.kind === 'text'
   const isExpr = current.kind === 'expr'
   const isRetry = firstAttemptsRef.current.has(current.id) && !feedback
@@ -349,8 +363,21 @@ export default function DeckPlay({ deck, settings, onFinish, onExitQuiz }) {
 
       <main className="dk-stage">
         <div className="dk-meta">
-          {current.ask && <span className="dk-chip">{current.ask}</span>}
+          {current.ask && (
+            <span className="dk-chip">
+              <Fmt text={current.ask} />
+            </span>
+          )}
           {isRetry && <span className="dk-chip dk-chip--retry">חזרה</span>}
+          {canToggleFigure && (
+            <button type="button" className={`dk-fig-toggle ${showFigures ? 'on' : ''}`} onClick={toggleFigures} aria-pressed={showFigures}>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M3 20h18M4 4v16M5 17c3 0 4-11 7-11s3 7 5 7 2-3 3-3" />
+                {!showFigures && <path d="M3 3l18 18" />}
+              </svg>
+              {showFigures ? 'הסתר שרטוט' : 'הצג שרטוט'}
+            </button>
+          )}
           <span className="dk-counter">
             {Math.min(resolvedIds.size + 1, total)} מתוך {total}
           </span>
@@ -377,7 +404,9 @@ export default function DeckPlay({ deck, settings, onFinish, onExitQuiz }) {
             </p>
           </>
         ) : (
-          <div className={`dk-prompt ${current.text.length > 26 ? 'dk-prompt--long' : ''}`} dir={current.kind === 'num' || isExpr ? 'ltr' : undefined}>
+          <>
+          {figure && <div className="dk-figure" dangerouslySetInnerHTML={{ __html: figure }} />}
+          <div className={`dk-prompt ${current.text.length > 26 ? 'dk-prompt--long' : ''} ${figure ? 'dk-prompt--fig' : ''} ${isExpr && /[א-ת]/.test(current.text) ? 'dk-prompt--stack' : ''}`} dir={current.kind === 'num' || (isExpr && !/[א-ת]/.test(current.text)) ? 'ltr' : undefined}>
             <Fmt text={current.text} />
             {current.kind === 'num' && (
               <span className="dk-num-eq">
@@ -396,22 +425,27 @@ export default function DeckPlay({ deck, settings, onFinish, onExitQuiz }) {
               </span>
             )}
           </div>
+          </>
         )}
 
         {current.kind === 'mc' && (
-          <div className="dk-options">
+          <div className={`dk-options ${current.tf ? 'dk-options--tf' : ''} ${current.optionFigures ? 'dk-options--fig' : ''}`}>
             {current.options.map((opt, i) => {
               const state = feedback && opt === current.answer ? 'good' : feedback && opt === picked ? 'bad' : ''
               return (
                 <button
                   key={opt}
                   type="button"
-                  className={`dk-option ${state}`}
+                  className={`dk-option ${state} ${current.optionFigures ? 'dk-option--fig' : ''}`}
                   disabled={!!feedback}
                   onClick={() => submit(opt)}
                 >
                   <span className="dk-option-key">{['א', 'ב', 'ג', 'ד'][i]}</span>
-                  <Fmt text={opt} />
+                  {current.optionFigures ? (
+                    <span className="dk-option-fig" dangerouslySetInnerHTML={{ __html: deck.optionSvg?.(opt) ?? '' }} />
+                  ) : (
+                    <Fmt text={opt} />
+                  )}
                   {state === 'good' && (
                     <span className="dk-option-mark">
                       <CheckIcon />
@@ -497,7 +531,7 @@ export default function DeckPlay({ deck, settings, onFinish, onExitQuiz }) {
 
       {isExpr && !feedback && (
         <div className="dk-keypad dk-keypad--expr">
-          {EXPR_KEYS.map((k) => (
+          {exprKeys.map((k) => (
             <button
               key={k}
               type="button"

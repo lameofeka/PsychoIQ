@@ -64,6 +64,12 @@ export function buildQuestion(deck, fact, reverse, id) {
       figure: fact.dg,
     }
   }
+  const fig = { figure: fact.dg, figureRequired: !!fact.figReq }
+
+  // True / false statement: two fixed options.
+  if (fact.tf) {
+    return { id, fact, reverse: false, kind: 'mc', tf: true, ask: fact.topic ?? fact.ask ?? group.ask ?? deck.ask, text: fact.q, answer: fact.a, options: ['נכון', 'לא נכון'], ...fig }
+  }
   const facts = deckFacts(deck)
   const sameGroupFirst = (list) => [
     ...shuffle(list.filter((f) => f.group === fact.group)),
@@ -90,6 +96,8 @@ export function buildQuestion(deck, fact, reverse, id) {
       text: fact.q,
       answer: fact.a,
       accepted: accepted.map(normExpr),
+      ...fig,
+      ask: fact.topic ?? fact.ask ?? group.ask ?? deck.ask,
     }
   }
 
@@ -119,10 +127,13 @@ export function buildQuestion(deck, fact, reverse, id) {
     fact,
     reverse: false,
     kind: 'mc',
-    ask: fact.ask ?? group.ask ?? deck.ask,
+    ask: fact.topic ?? fact.ask ?? group.ask ?? deck.ask,
     text: fact.q,
     answer: fact.a,
     options: shuffle([fact.a, ...wrong]),
+    optionFigures: !!fact.optFig,
+    answerLabel: fact.answerLabel,
+    ...fig,
   }
 }
 

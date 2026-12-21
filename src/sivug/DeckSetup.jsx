@@ -228,7 +228,7 @@ export default function DeckSetup({ deck, initialSettings, onStart, onPracticeWe
         )}
 
         <div className="dk-switches">
-          {deck.figures && <Switch checked={figures} onChange={toggleFigures} label="שרטוטים" hint="שרטוט מעל כל משפט" />}
+          {deck.figures && <Switch checked={figures} onChange={toggleFigures} label="שרטוטים" hint={deck.figuresHint ?? "שרטוט מעל כל משפט"} />}
           <Switch checked={inOrder} onChange={() => setInOrder((v) => !v)} label="לפי הסדר" hint="בלי ערבוב, בסדר הכרטיסים" />
         </div>
 
