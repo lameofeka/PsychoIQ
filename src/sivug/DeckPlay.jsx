@@ -164,7 +164,8 @@ export default function DeckPlay({ deck, settings, onFinish, onExitQuiz }) {
       isCorrect = typed !== '' && question.accepted.includes(typed)
     } else if (question.kind === 'text') {
       const result = isTextCorrect(question.answer, String(value))
-      isCorrect = result.ok
+      // Other accepted phrasings ("לא משתנה" for "נשמר").
+      isCorrect = result.ok || (question.alt ?? []).some((alt) => isTextCorrect(alt, String(value)).ok)
       setMissing(result.missing)
     } else {
       isCorrect = value === question.answer
@@ -363,7 +364,7 @@ export default function DeckPlay({ deck, settings, onFinish, onExitQuiz }) {
 
       <main className="dk-stage">
         <div className="dk-meta">
-          {current.ask && (
+          {current.ask && !current.label && (
             <span className="dk-chip">
               <Fmt text={current.ask} />
             </span>
@@ -386,8 +387,13 @@ export default function DeckPlay({ deck, settings, onFinish, onExitQuiz }) {
         {isText ? (
           <>
             {figure && <div className="dk-figure" dangerouslySetInnerHTML={{ __html: figure }} />}
-            <p className={`dk-sentence ${figure ? '' : 'dk-sentence--big'}`}>
-              {current.text}{' '}
+            {current.label && current.ask && (
+              <div className="dk-transform">
+                <Fmt text={current.ask} />
+              </div>
+            )}
+            <p className={`dk-sentence ${figure ? '' : 'dk-sentence--big'} ${current.label ? 'dk-sentence--label' : ''}`}>
+              {current.label ? <span className="dk-label"><Fmt text={current.text} /></span> : current.text}{' '}
               {feedback ? (
                 <b className={`dk-fill dk-fill--${feedback}`}>
                   {markMissing(current.answer, missing ?? new Set()).map(({ w, miss }, i) => (
@@ -494,7 +500,7 @@ export default function DeckPlay({ deck, settings, onFinish, onExitQuiz }) {
             onChange={(e) => {
               if (!feedback) setInput(e.target.value)
             }}
-            placeholder="השלם את המשפט"
+            placeholder={current.label ? 'מה קורה? (כמה שפחות מילים)' : 'השלם את המשפט'}
             aria-label="השלם את המשפט"
             autoComplete="off"
             autoCorrect="off"

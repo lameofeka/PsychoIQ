@@ -47,7 +47,8 @@ function variants(w) {
     out.add(x)
   }
   for (const v of [...out]) {
-    const m = v.match(/^(.{3,})(ים|ות|ה|ת|י)$/)
+    // Final letters are already normalized (ם -> מ), so the plural is "ימ".
+    const m = v.match(/^(.{3,})(ימ|ים|ות|ה|ת|י)$/)
     if (m) out.add(m[1])
   }
   return [...out]

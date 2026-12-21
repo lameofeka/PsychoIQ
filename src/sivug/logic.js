@@ -61,6 +61,8 @@ export function buildQuestion(deck, fact, reverse, id) {
       text: fact.q,
       suffix: fact.s,
       answer: fact.a,
+      alt: fact.alt,
+      label: !!fact.label,
       figure: fact.dg,
     }
   }

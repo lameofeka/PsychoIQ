@@ -1585,3 +1585,35 @@ svg.pl .pl-key--g {
 .dk-options--tf .dk-option .fmt {
   flex: none;
 }
+
+/* Open property cards: transformation big, topic, then the blank. */
+.dk-transform {
+  flex: none;
+  align-self: center;
+  padding: 6px 18px;
+  border-radius: 14px;
+  background: var(--accent-bg);
+  color: var(--accent-dark);
+  font-size: 24px;
+  font-weight: 700;
+  direction: ltr;
+}
+
+.dk-sentence--label .dk-label {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: 700;
+  color: var(--text-h);
+}
+
+@media (max-width: 600px) {
+  .dk-transform {
+    font-size: 21px;
+    padding: 4px 14px;
+  }
+}
+
+html.dk-kb-short .dk-transform {
+  font-size: 17px;
+  padding: 2px 10px;
+}
