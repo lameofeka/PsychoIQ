@@ -1458,6 +1458,104 @@ svg.pl .pl-key--g {
   font-weight: 600;
 }
 
+/* ---- Unit circle (סיווג · טריגו ערכים) ---- */
+.dk-figure svg.uc line,
+.dk-figure svg.uc path,
+.dk-figure svg.uc circle {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.dk-figure svg.uc .uc-circle {
+  stroke: #1c1c1c;
+  stroke-width: 3.2;
+}
+
+.dk-figure svg.uc .uc-spoke {
+  stroke: #b9b9c2;
+  stroke-width: 0.9;
+}
+
+.dk-figure svg.uc .uc-axis {
+  stroke: #55546a;
+  stroke-width: 1.1;
+}
+
+.dk-figure svg.uc .uc-quad {
+  fill: var(--accent);
+  fill-opacity: 0.12;
+  stroke: none;
+}
+
+.dk-figure svg.uc .uc-ray {
+  stroke: var(--accent);
+  stroke-width: 2.6;
+}
+
+.dk-figure svg.uc .uc-arc {
+  stroke: var(--accent);
+  stroke-width: 1.4;
+}
+
+.dk-figure svg.uc .uc-proj {
+  stroke: var(--accent);
+  stroke-opacity: 0.6;
+  stroke-width: 1.1;
+  stroke-dasharray: 3 3;
+}
+
+.dk-figure svg.uc .uc-leg {
+  stroke: var(--accent);
+  stroke-opacity: 0.45;
+  stroke-width: 3.2;
+}
+
+.dk-figure svg.uc .uc-dot {
+  fill: var(--accent);
+  stroke: #fff;
+  stroke-width: 1.5;
+}
+
+.dk-figure svg.uc .uc-center {
+  fill: #1c1c1c;
+  stroke: none;
+}
+
+.dk-figure svg.uc text {
+  font-family: 'Times New Roman', Georgia, serif;
+  font-style: normal;
+  fill: #2a2a33;
+  stroke: #fff;
+  stroke-width: 3px;
+  paint-order: stroke;
+  text-anchor: middle;
+  dominant-baseline: central;
+  direction: ltr;
+}
+
+.dk-figure svg.uc .uc-bar {
+  stroke: #2a2a33;
+  stroke-width: 0.9;
+}
+
+.dk-figure svg.uc .uc-d {
+  fill: #6b6b78;
+}
+
+.dk-figure svg.uc .uc-c {
+  font-weight: 700;
+}
+
+.dk-figure svg.uc text.uc-on {
+  fill: var(--accent-dark);
+  font-weight: 700;
+}
+
+.dk-figure svg.uc .uc-bar.uc-on {
+  stroke: var(--accent-dark);
+}
+
 /* "הצג / הסתר שרטוט" inside the quiz */
 .dk-fig-toggle {
   display: inline-flex;

@@ -323,7 +323,7 @@ export default function DeckPlay({ deck, settings, onFinish, onExitQuiz }) {
 
   if (!current) return null
   const canToggleFigure = !!(deck.figures && current.figure && !current.figureRequired)
-  const figure = current.figure && (current.figureRequired || showFigures) ? deck.figureSvg?.(current.figure) : null
+  const figure = current.figure && (current.figureRequired || showFigures) ? deck.figureSvg?.(current.figure, { revealed: !!feedback }) : null
   const isText = current.kind === 'text'
   const isExpr = current.kind === 'expr'
   const isRetry = firstAttemptsRef.current.has(current.id) && !feedback

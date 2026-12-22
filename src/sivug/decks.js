@@ -21,6 +21,16 @@
 //   rq / ra - reverse question for typed-answer facts (e.g. √289 -> 17).
 //          String facts reverse by swapping q and a automatically.
 
+import { unitCircleSvg } from './unitCircle'
+
+// Unit-circle figure key for a value card: 'sin(2π/3)' -> 'uc:120'.
+function ucKey(q) {
+  const m = /(\d*)π(?:\/(\d+))?/.exec(q)
+  if (!m) return 'uc:0'
+  return `uc:${Math.round((180 * (Number(m[1]) || 1)) / (Number(m[2]) || 1))}`
+}
+const onCircle = (facts) => facts.map((f) => ({ ...f, dg: ucKey(f.q) }))
+
 const range = (from, to) => Array.from({ length: to - from + 1 }, (_, i) => from + i)
 
 export const CATEGORIES = [
@@ -348,6 +358,9 @@ export const DECKS = [
     title: 'טבלת ערכים ומעגל היחידה',
     shortTitle: 'ערכים',
     reverse: true,
+    figures: true,
+    figureSvg: unitCircleSvg,
+    figuresHint: 'מעגל היחידה עם הזווית שנשאלת',
     // Equivalent spellings accepted on any open answer in this deck.
     alts: { '√2/2': ['1/√2'], '−√2/2': ['−1/√2'], '√3/3': ['1/√3'], '1/2': ['0.5'], '−1/2': ['−0.5'] },
     ask: 'כמה זה?',
@@ -356,40 +369,40 @@ export const DECKS = [
       {
         name: 'sin',
         open: true,
-        facts: [
+        facts: onCircle([
           { q: 'sin 0', a: '0' },
           { q: 'sin(π/6)', a: '1/2' },
           { q: 'sin(π/4)', a: '√2/2' },
           { q: 'sin(π/3)', a: '√3/2' },
           { q: 'sin(π/2)', a: '1' },
-        ],
+        ]),
       },
       {
         name: 'cos',
         open: true,
-        facts: [
+        facts: onCircle([
           { q: 'cos 0', a: '1' },
           { q: 'cos(π/6)', a: '√3/2' },
           { q: 'cos(π/4)', a: '√2/2' },
           { q: 'cos(π/3)', a: '1/2' },
           { q: 'cos(π/2)', a: '0' },
-        ],
+        ]),
       },
       {
         name: 'tan',
         open: true,
-        facts: [
+        facts: onCircle([
           { q: 'tan 0', a: '0' },
           { q: 'tan(π/6)', a: '√3/3', alt: ['1/√3'], w: ['√3', '1/2', '√2/2'] },
           { q: 'tan(π/4)', a: '1' },
           { q: 'tan(π/3)', a: '√3', w: ['√3/3', '√3/2', '1'] },
           { q: 'tan(π/2)', a: 'לא מוגדר', open: false, w: ['0', '1', '√3'] },
-        ],
+        ]),
       },
       {
         name: 'זוויות נוספות',
         open: true,
-        facts: [
+        facts: onCircle([
           { q: 'sin π', a: '0' },
           { q: 'cos π', a: '−1' },
           { q: 'sin(3π/2)', a: '−1' },
@@ -402,7 +415,7 @@ export const DECKS = [
           { q: 'cos(5π/6)', a: '−√3/2' },
           { q: 'tan(3π/4)', a: '−1' },
           { q: 'tan(2π/3)', a: '−√3' },
-        ],
+        ]),
       },
       {
         name: 'arctan ופונקציות הפוכות',
@@ -423,10 +436,10 @@ export const DECKS = [
         ask: 'הסימנים של sin, cos, tan',
         rask: 'באיזה רביע?',
         facts: [
-          { q: 'רביע I  (0 < x < π/2)', a: 'sin +   cos +   tan +' },
-          { q: 'רביע II  (π/2 < x < π)', a: 'sin +   cos −   tan −' },
-          { q: 'רביע III  (π < x < 3π/2)', a: 'sin −   cos −   tan +' },
-          { q: 'רביע IV  (3π/2 < x < 2π)', a: 'sin −   cos +   tan −', w: ['sin −   cos −   tan −', 'sin +   cos −   tan −', 'sin −   cos −   tan +'] },
+          { dg: 'uc:q1', q: 'רביע I  (0 < x < π/2)', a: 'sin +   cos +   tan +' },
+          { dg: 'uc:q2', q: 'רביע II  (π/2 < x < π)', a: 'sin +   cos −   tan −' },
+          { dg: 'uc:q3', q: 'רביע III  (π < x < 3π/2)', a: 'sin −   cos −   tan +' },
+          { dg: 'uc:q4', q: 'רביע IV  (3π/2 < x < 2π)', a: 'sin −   cos +   tan −', w: ['sin −   cos −   tan −', 'sin +   cos −   tan −', 'sin −   cos −   tan +'] },
         ],
       },
       {
